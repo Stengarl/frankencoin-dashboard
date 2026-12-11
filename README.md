@@ -2,9 +2,9 @@
 
 A dashboard of the Frankencoin protocol and the markets around its Swiss franc stablecoin, ZCHF. It covers every day since launch (28 Oct 2023).
 
-**[Open the dashboard](https://claude.ai/artifact/7MPHzKggfP5ysse2rXWBJN)** · [Methodology](https://claude.ai/artifact/7MPHzKggfP5ysse2rXWBJN#methodology)
+**[Open the dashboard](https://stengarl.github.io/frankencoin-dashboard/)** · [Methodology](https://stengarl.github.io/frankencoin-dashboard/#methodology)
 
-> The dashboard is hosted as a Claude artifact. The link only opens for people it has been shared with.
+The site is served by GitHub Pages from the `dashboard/` folder; every push that changes it redeploys the site.
 
 ## What's on the site
 
