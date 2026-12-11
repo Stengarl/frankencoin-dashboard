@@ -1,0 +1,5 @@
+pipeline/cache/
+__pycache__/
+*.pyc
+*.log
+.claude/

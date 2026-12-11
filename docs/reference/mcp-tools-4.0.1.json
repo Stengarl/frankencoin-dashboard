@@ -1,0 +1,1028 @@
+{
+ "result": {
+  "tools": [
+   {
+    "name": "get_token_ledger",
+    "description": "Address-only holder concentration, wallet flows and history, cross-chain balances and daily adoption. Amounts are token units. Transfers alone do not establish trades.",
+    "inputSchema": {
+     "type": "object",
+     "$schema": "https://json-schema.org/draft/2020-12/schema",
+     "properties": {
+      "view": {
+       "type": "string",
+       "enum": [
+        "graph",
+        "holders",
+        "wallet",
+        "journey",
+        "transfers",
+        "portfolio",
+        "timeline"
+       ],
+       "description": "Choose a ledger view."
+      },
+      "chainId": {
+       "default": 1,
+       "description": "EVM chain ID. Defaults to Ethereum.",
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 9007199254740991
+      },
+      "asset": {
+       "default": "ZCHF",
+       "description": "Token in the Frankencoin ledger catalogue.",
+       "type": "string",
+       "enum": [
+        "ZCHF",
+        "FCS",
+        "FPS"
+       ]
+      },
+      "wallet": {
+       "description": "Pseudonymous EVM address.",
+       "type": "string",
+       "pattern": "^0x[\\da-f]{40}$"
+      },
+      "from": {
+       "description": "Inclusive Unix seconds.",
+       "type": "integer",
+       "minimum": 0,
+       "maximum": 9999999999
+      },
+      "to": {
+       "description": "Exclusive Unix seconds for event windows, snapshot time for holders.",
+       "type": "integer",
+       "minimum": 0,
+       "maximum": 9999999999
+      },
+      "limit": {
+       "default": 20,
+       "description": "Maximum rows per page or per event feed.",
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 100
+      },
+      "offset": {
+       "default": 0,
+       "description": "Zero-based page offset.",
+       "type": "integer",
+       "minimum": 0,
+       "maximum": 1000000
+      }
+     },
+     "required": [
+      "view"
+     ],
+     "additionalProperties": false
+    },
+    "annotations": {
+     "readOnlyHint": true,
+     "destructiveHint": false,
+     "idempotentHint": true,
+     "openWorldHint": true
+    }
+   },
+   {
+    "name": "get_protocol_activity",
+    "description": "Find indexed loan draws and repayments, savings, FCS, equity, amplifier and governance events by transaction hash or period. Continue a truncated feed with events and its cursor.",
+    "inputSchema": {
+     "type": "object",
+     "$schema": "https://json-schema.org/draft/2020-12/schema",
+     "properties": {
+      "view": {
+       "type": "string",
+       "enum": [
+        "transaction",
+        "events",
+        "changes"
+       ],
+       "description": "Lookup mode."
+      },
+      "kind": {
+       "default": "transfers",
+       "description": "Event feed for events mode.",
+       "type": "string",
+       "enum": [
+        "transfers",
+        "loans_v1",
+        "loans_v2",
+        "savings",
+        "fcs_deposit",
+        "fcs_withdraw",
+        "fcs_wrap",
+        "fcs_unwrap",
+        "equity",
+        "amplifier",
+        "votes_destroyed",
+        "votes_sent",
+        "votes_received"
+       ]
+      },
+      "chainId": {
+       "default": 1,
+       "description": "EVM chain ID. Defaults to Ethereum.",
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 9007199254740991
+      },
+      "asset": {
+       "default": "ZCHF",
+       "description": "Token in the Frankencoin ledger catalogue.",
+       "type": "string",
+       "enum": [
+        "ZCHF",
+        "FCS",
+        "FPS"
+       ]
+      },
+      "txHash": {
+       "description": "Transaction hash for transaction mode.",
+       "type": "string",
+       "pattern": "^0x[\\da-f]{64}$"
+      },
+      "from": {
+       "description": "Inclusive Unix seconds.",
+       "type": "integer",
+       "minimum": 0,
+       "maximum": 9999999999
+      },
+      "to": {
+       "description": "Exclusive Unix seconds for event windows, snapshot time for holders.",
+       "type": "integer",
+       "minimum": 0,
+       "maximum": 9999999999
+      },
+      "limit": {
+       "default": 20,
+       "description": "Maximum rows per page or per event feed.",
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 100
+      },
+      "after": {
+       "description": "Opaque cursor for the same window and feed.",
+       "type": "string",
+       "maxLength": 2000
+      }
+     },
+     "required": [
+      "view"
+     ],
+     "additionalProperties": false
+    },
+    "annotations": {
+     "readOnlyHint": true,
+     "destructiveHint": false,
+     "idempotentHint": true,
+     "openWorldHint": true
+    }
+   },
+   {
+    "name": "get_protocol_report",
+    "description": "Read borrower, savings, referral, collateral, revenue, amplifier, FCS fee or bridge accounting reports. Address-scoped reports require a hexadecimal address.",
+    "inputSchema": {
+     "type": "object",
+     "$schema": "https://json-schema.org/draft/2020-12/schema",
+     "properties": {
+      "report": {
+       "type": "string",
+       "enum": [
+        "amplifiers",
+        "amplifier_positions",
+        "amplifier_activity",
+        "borrower_debt",
+        "borrower_history",
+        "borrower_fees",
+        "position_updates",
+        "savings_balance",
+        "savings_activity",
+        "referral_earnings",
+        "referral_accounts",
+        "equity_earnings",
+        "equity_exposure",
+        "revenue",
+        "collateral_stats",
+        "bridge_lanes",
+        "bridge_pending",
+        "fcs_discount",
+        "fcs_fees",
+        "annual_share_report",
+        "position_lifecycle"
+       ],
+       "description": "Accounting report."
+      },
+      "address": {
+       "description": "Pseudonymous EVM address.",
+       "type": "string",
+       "pattern": "^0x[\\da-f]{40}$"
+      },
+      "version": {
+       "description": "Minting position version.",
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 2
+      },
+      "year": {
+       "description": "Annual report year.",
+       "type": "integer",
+       "minimum": 2023,
+       "maximum": 2100
+      },
+      "from": {
+       "description": "Inclusive Unix seconds.",
+       "type": "integer",
+       "minimum": 0,
+       "maximum": 9999999999
+      },
+      "to": {
+       "description": "Exclusive Unix seconds for event windows, snapshot time for holders.",
+       "type": "integer",
+       "minimum": 0,
+       "maximum": 9999999999
+      },
+      "limit": {
+       "default": 20,
+       "description": "Maximum rows per page or per event feed.",
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 100
+      },
+      "offset": {
+       "default": 0,
+       "description": "Zero-based page offset.",
+       "type": "integer",
+       "minimum": 0,
+       "maximum": 1000000
+      }
+     },
+     "required": [
+      "report"
+     ],
+     "additionalProperties": false
+    },
+    "annotations": {
+     "readOnlyHint": true,
+     "destructiveHint": false,
+     "idempotentHint": true,
+     "openWorldHint": true
+    }
+   },
+   {
+    "name": "get_dex_pools",
+    "description": "List provider-indexed DEX pools for a token and chain, with pair addresses, USD liquidity and 24-hour volume.",
+    "inputSchema": {
+     "type": "object",
+     "$schema": "https://json-schema.org/draft/2020-12/schema",
+     "properties": {
+      "chainId": {
+       "default": 1,
+       "description": "EVM chain ID. Defaults to Ethereum.",
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 9007199254740991
+      },
+      "asset": {
+       "default": "ZCHF",
+       "description": "Token in the Frankencoin ledger catalogue.",
+       "type": "string",
+       "enum": [
+        "ZCHF",
+        "FCS",
+        "FPS"
+       ]
+      }
+     },
+     "additionalProperties": false
+    },
+    "annotations": {
+     "readOnlyHint": true,
+     "destructiveHint": false,
+     "idempotentHint": true,
+     "openWorldHint": true
+    }
+   },
+   {
+    "name": "get_liquidity",
+    "description": "Estimate a sized buy or sell from DEX routing and available CEX books, with separate quote currencies and explicit unfilled depth.",
+    "inputSchema": {
+     "type": "object",
+     "$schema": "https://json-schema.org/draft/2020-12/schema",
+     "properties": {
+      "chainId": {
+       "default": 1,
+       "description": "EVM chain ID. Defaults to Ethereum.",
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 9007199254740991
+      },
+      "asset": {
+       "default": "ZCHF",
+       "description": "Token in the Frankencoin ledger catalogue.",
+       "type": "string",
+       "enum": [
+        "ZCHF",
+        "FCS",
+        "FPS"
+       ]
+      },
+      "quoteToken": {
+       "description": "DEX counter-token contract on the requested chain. Defaults to the router-listed USDC.",
+       "type": "string",
+       "pattern": "^0x[\\da-f]{40}$"
+      },
+      "side": {
+       "type": "string",
+       "enum": [
+        "buy",
+        "sell"
+       ],
+       "description": "Side from the token holder's perspective."
+      },
+      "amount": {
+       "type": "string",
+       "pattern": "^\\d{1,45}(?:\\.\\d{1,18})?$",
+       "description": "Positive token quantity as a decimal string."
+      }
+     },
+     "required": [
+      "side",
+      "amount"
+     ],
+     "additionalProperties": false
+    },
+    "annotations": {
+     "readOnlyHint": true,
+     "destructiveHint": false,
+     "idempotentHint": true,
+     "openWorldHint": true
+    }
+   },
+   {
+    "name": "preview_fcs",
+    "description": "Preview an Ethereum FCS deposit or redemption at one canonical block, optionally checking the address limit or modelling a primary and secondary investment.",
+    "inputSchema": {
+     "type": "object",
+     "$schema": "https://json-schema.org/draft/2020-12/schema",
+     "properties": {
+      "operation": {
+       "type": "string",
+       "enum": [
+        "deposit",
+        "redeem"
+       ],
+       "description": "Deposit ZCHF or redeem FCS."
+      },
+      "amount": {
+       "type": "string",
+       "pattern": "^\\d{1,45}(?:\\.\\d{1,18})?$",
+       "description": "Positive token quantity as a decimal string."
+      },
+      "wallet": {
+       "description": "Pseudonymous EVM address.",
+       "type": "string",
+       "pattern": "^0x[\\da-f]{40}$"
+      },
+      "secondaryBudget": {
+       "description": "Additional ZCHF allocated to secondary shares.",
+       "type": "string",
+       "pattern": "^\\d{1,45}(?:\\.\\d{1,18})?$"
+      },
+      "secondaryPrice": {
+       "description": "Assumed secondary price in ZCHF per FCS.",
+       "type": "string",
+       "pattern": "^\\d{1,45}(?:\\.\\d{1,18})?$"
+      }
+     },
+     "required": [
+      "operation",
+      "amount"
+     ],
+     "additionalProperties": false
+    },
+    "annotations": {
+     "readOnlyHint": true,
+     "destructiveHint": false,
+     "idempotentHint": true,
+     "openWorldHint": true
+    }
+   },
+   {
+    "name": "get_peg_history",
+    "description": "Check observed ZCHF/CHF trades and peg-deviation thresholds over completed Kraken candles.",
+    "inputSchema": {
+     "type": "object",
+     "$schema": "https://json-schema.org/draft/2020-12/schema",
+     "properties": {
+      "from": {
+       "description": "Inclusive Unix seconds.",
+       "type": "integer",
+       "minimum": 0,
+       "maximum": 9999999999
+      },
+      "to": {
+       "description": "Exclusive Unix seconds for event windows, snapshot time for holders.",
+       "type": "integer",
+       "minimum": 0,
+       "maximum": 9999999999
+      },
+      "limit": {
+       "default": 20,
+       "description": "Maximum rows per page or per event feed.",
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 100
+      },
+      "interval": {
+       "default": 60,
+       "description": "Candle minutes.",
+       "type": "integer",
+       "minimum": -9007199254740991,
+       "maximum": 9007199254740991
+      },
+      "thresholdBps": {
+       "default": 50,
+       "description": "Absolute deviation from one CHF in basis points.",
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 10000
+      }
+     },
+     "additionalProperties": false
+    },
+    "annotations": {
+     "readOnlyHint": true,
+     "destructiveHint": false,
+     "idempotentHint": true,
+     "openWorldHint": true
+    }
+   },
+   {
+    "name": "stress_collateral",
+    "description": "Apply a price decline to reported CHF collateral values and compare with outstanding ZCHF debt.",
+    "inputSchema": {
+     "type": "object",
+     "$schema": "https://json-schema.org/draft/2020-12/schema",
+     "properties": {
+      "address": {
+       "description": "Optional collateral token address.",
+       "type": "string",
+       "pattern": "^0x[\\da-f]{40}$"
+      },
+      "shockPercent": {
+       "type": "number",
+       "minimum": 0,
+       "maximum": 100,
+       "description": "Assumed uniform price decline, percent."
+      }
+     },
+     "required": [
+      "shockPercent"
+     ],
+     "additionalProperties": false
+    },
+    "annotations": {
+     "readOnlyHint": true,
+     "destructiveHint": false,
+     "idempotentHint": true,
+     "openWorldHint": true
+    }
+   },
+   {
+    "name": "get_fcs_votes",
+    "description": "Read FCS binding, total votes and optional wallet balance, votes, holding duration and maximum redemption at one Ethereum block.",
+    "inputSchema": {
+     "type": "object",
+     "$schema": "https://json-schema.org/draft/2020-12/schema",
+     "properties": {
+      "wallet": {
+       "description": "Pseudonymous EVM address.",
+       "type": "string",
+       "pattern": "^0x[\\da-f]{40}$"
+      }
+     },
+     "additionalProperties": false
+    },
+    "annotations": {
+     "readOnlyHint": true,
+     "destructiveHint": false,
+     "idempotentHint": true,
+     "openWorldHint": true
+    }
+   },
+   {
+    "name": "get_bridge_message",
+    "description": "Look up both legs and delivery status of a supported cross-chain ZCHF transfer by Chainlink CCIP message ID.",
+    "inputSchema": {
+     "type": "object",
+     "$schema": "https://json-schema.org/draft/2020-12/schema",
+     "properties": {
+      "messageId": {
+       "description": "CCIP message ID for a confirmed lookup. Omit to page through outbound messages.",
+       "type": "string",
+       "pattern": "^0x[\\da-f]{64}$"
+      },
+      "chainId": {
+       "default": 1,
+       "description": "EVM chain ID. Defaults to Ethereum.",
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 9007199254740991
+      },
+      "limit": {
+       "default": 20,
+       "description": "Maximum rows per page or per event feed.",
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 100
+      },
+      "after": {
+       "description": "CCIP list cursor.",
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 2000
+      }
+     },
+     "additionalProperties": false
+    },
+    "annotations": {
+     "readOnlyHint": true,
+     "destructiveHint": false,
+     "idempotentHint": true,
+     "openWorldHint": true
+    }
+   },
+   {
+    "name": "get_collateral_assessments",
+    "description": "Collateral risk research from frankencoin-collateral-assessments: discovers all published, draft and deprecated reports. Defaults to a compact 10-report page with identity, author/date, proposed parameters and summary. Use view=full for all structured risk metadata, limit/offset to page, and pageInfo.nextOffset to continue. Set asset to a catalogued filename ticker (case-insensitive) for the full assessment, or includeContent=true for every selected full report. document selects the complete framework, schema, template, repository overview or validation sources. Publication status is not on-chain approval; use get_collaterals/get_positions for live protocol state.",
+    "inputSchema": {
+     "type": "object",
+     "$schema": "https://json-schema.org/draft/2020-12/schema",
+     "properties": {
+      "asset": {
+       "description": "Asset ID from the catalogue, e.g. WBTC or SPCXon; includes full source text.",
+       "type": "string",
+       "pattern": "^[A-Za-z0-9_-][A-Za-z0-9_.-]{0,63}$"
+      },
+      "publication": {
+       "default": "all",
+       "description": "all (default) | published | draft | deprecated.",
+       "type": "string",
+       "enum": [
+        "all",
+        "published",
+        "draft",
+        "deprecated"
+       ]
+      },
+      "includeContent": {
+       "description": "Return full Markdown and original source for all selected assessments (default false).",
+       "type": "boolean"
+      },
+      "view": {
+       "default": "summary",
+       "description": "summary (default) | full structured metadata; asset/includeContent always return full metadata.",
+       "type": "string",
+       "enum": [
+        "summary",
+        "full"
+       ]
+      },
+      "limit": {
+       "description": "Page size (default 10, max 50).",
+       "type": "number"
+      },
+      "offset": {
+       "description": "Page offset (default 0); use pageInfo.nextOffset.",
+       "type": "number"
+      },
+      "document": {
+       "description": "Read a supporting document instead of asset reports: overview | framework | schema | template | validator | workflow",
+       "type": "string",
+       "enum": [
+        "overview",
+        "framework",
+        "schema",
+        "template",
+        "validator",
+        "workflow"
+       ]
+      }
+     },
+     "additionalProperties": false
+    },
+    "annotations": {
+     "readOnlyHint": true,
+     "destructiveHint": false,
+     "idempotentHint": true,
+     "openWorldHint": true
+    }
+   },
+   {
+    "name": "get_protocol_snapshot",
+    "description": "Frankencoin (ZCHF) protocol snapshot: supply + per-chain breakdown, TVL, underlying FPS Equity price/supply/market cap/reserve/earnings (cumulative all-time), savings rates/proposals and active challenges. Separately returns FCS, the canonical governance and share token wrapping FPS 1:1 on Ethereum: API-reported FCS supply, attributable equity, binding and reference prices, or explicit unavailability. FPS metrics are not relabelled FCS metrics. Monetary figures are { chf, usd } pairs with top-level fx, except FCS totalAssetsZchf and referencePriceZchf in native ZCHF units. Use view=overview for fast supply and TVL queries. Defaults to state, provenance and material warnings; includeContext=true restores full FCS mechanics/reference context.",
+    "inputSchema": {
+     "type": "object",
+     "$schema": "https://json-schema.org/draft/2020-12/schema",
+     "properties": {
+      "includeContext": {
+       "description": "Include full FCS mechanics and references (default false).",
+       "type": "boolean"
+      },
+      "view": {
+       "default": "full",
+       "description": "overview: fast single-source ZCHF supply, TVL and per-chain supply; full: complete snapshot (default).",
+       "type": "string",
+       "enum": [
+        "full",
+        "overview"
+       ]
+      }
+     },
+     "additionalProperties": false
+    },
+    "annotations": {
+     "readOnlyHint": true,
+     "destructiveHint": false,
+     "idempotentHint": true,
+     "openWorldHint": true
+    }
+   },
+   {
+    "name": "get_market_data",
+    "description": "Live market data: ZCHF peg health (price vs CHF, deviation, status), FPS price, all ecosystem token prices (collateral + ZCHF + FPS), CHF stablecoin comparison (CoinGecko CHF stablecoin category — peg, market cap, volume, supply), macro context (BTC, ETH prices + 24h changes), and accepted collateral token prices with 24h changes. Every price/market-cap/volume is a { chf, usd } pair (the side a source omits is derived at the current CHF/USD rate; see the `fx` block). One call for everything price/market related.",
+    "inputSchema": {
+     "type": "object",
+     "$schema": "https://json-schema.org/draft/2020-12/schema",
+     "properties": {},
+     "additionalProperties": false
+    },
+    "annotations": {
+     "readOnlyHint": true,
+     "destructiveHint": false,
+     "idempotentHint": true,
+     "openWorldHint": true
+    }
+   },
+   {
+    "name": "get_savings",
+    "description": "Complete savings picture: current approved rates per chain/module, any pending rate proposals, plus per-module stats (total deposited, interest paid, withdrawals, event counts). Monetary figures are { chf, usd } pairs (USD derived at the current CHF/USD rate; see the `fx` block). Combines rate governance state with TVL/flow data in one call.",
+    "inputSchema": {
+     "type": "object",
+     "$schema": "https://json-schema.org/draft/2020-12/schema",
+     "properties": {},
+     "additionalProperties": false
+    },
+    "annotations": {
+     "readOnlyHint": true,
+     "destructiveHint": false,
+     "idempotentHint": true,
+     "openWorldHint": true
+    }
+   },
+   {
+    "name": "get_governance",
+    "description": "FCS governance: canonical holder-facing share token, 1:1 underlying FPS relationship, Ethereum-only token with voting/delegation and cross-chain vote snapshots, shared governance quorum of more than 1% and a separate binding threshold, official mechanics/migration/trade links. type=fcs returns API-reported FCS supply, attributable equity, binding and reference prices with source/availability notes; internal votes, holder votes, backing balance and eligibility are not supplied by that API. type=all includes this plus indexed approved rate changes, minters, underlying FPS Equity trades (FCS wrapper labelled) and FPS/ZCHF holders with source and scope labels, not FCS holders. Other filters include static FCS context. Pending rates use the public API open set; status=pending never returns approved history.",
+    "inputSchema": {
+     "type": "object",
+     "$schema": "https://json-schema.org/draft/2020-12/schema",
+     "properties": {
+      "includeContext": {
+       "description": "Include full FCS reference context (default false).",
+       "type": "boolean"
+      },
+      "type": {
+       "default": "all",
+       "description": "all | fcs | rate_proposals | minters | equity_trades | holders (default all). fcs isolates wrapper state from indexer activity.",
+       "type": "string",
+       "enum": [
+        "all",
+        "fcs",
+        "rate_proposals",
+        "minters",
+        "equity_trades",
+        "holders"
+       ]
+      },
+      "status": {
+       "default": "all",
+       "description": "For minters: active | denied | all. For rate_proposals: pending | approved | all (authoritative open state plus indexed history).",
+       "type": "string",
+       "enum": [
+        "active",
+        "denied",
+        "all",
+        "pending",
+        "approved"
+       ]
+      },
+      "limit": {
+       "description": "Max items per section (default 20, max 100).",
+       "type": "number"
+      }
+     },
+     "additionalProperties": false
+    },
+    "annotations": {
+     "readOnlyHint": true,
+     "destructiveHint": false,
+     "idempotentHint": true,
+     "openWorldHint": true
+    }
+   },
+   {
+    "name": "get_positions",
+    "description": "ZCHF minting positions. By default returns address list + count (lightweight). Set detail=true for full on-chain data: collateral type/balance, minted amount, nominal allowance (not executable minting capacity), liquidation price, collateral ratio, risk premium, expiry, cooldown, and live market prices.",
+    "inputSchema": {
+     "type": "object",
+     "$schema": "https://json-schema.org/draft/2020-12/schema",
+     "properties": {
+      "detail": {
+       "description": "Full position details + pricing (default false).",
+       "type": "boolean"
+      },
+      "limit": {
+       "description": "Max positions (default 50 list / 20 detail, max 100).",
+       "type": "number"
+      },
+      "active_only": {
+       "description": "Exclude closed/denied (default true for detail).",
+       "type": "boolean"
+      },
+      "collateral": {
+       "description": "Filter by collateral token address (0x…40 hex; detail only).",
+       "type": "string",
+       "pattern": "^0x[a-fA-F0-9]{40}$"
+      }
+     },
+     "additionalProperties": false
+    },
+    "annotations": {
+     "readOnlyHint": true,
+     "destructiveHint": false,
+     "idempotentHint": true,
+     "openWorldHint": true
+    }
+   },
+   {
+    "name": "get_challenges",
+    "description": "Liquidation challenges against collateral positions. Returns challenge status, size, bids, timing, collateral details, liquidation price, and position context.",
+    "inputSchema": {
+     "type": "object",
+     "$schema": "https://json-schema.org/draft/2020-12/schema",
+     "properties": {
+      "limit": {
+       "description": "Max challenges (default 20, max 100).",
+       "type": "number"
+      },
+      "active_only": {
+       "description": "Only still-active challenges (default false).",
+       "type": "boolean"
+      }
+     },
+     "additionalProperties": false
+    },
+    "annotations": {
+     "readOnlyHint": true,
+     "destructiveHint": false,
+     "idempotentHint": true,
+     "openWorldHint": true
+    }
+   },
+   {
+    "name": "get_collaterals",
+    "description": "List all accepted collateral types in the Frankencoin protocol — token names, symbols, addresses, decimals, and which chain they're on.",
+    "inputSchema": {
+     "type": "object",
+     "$schema": "https://json-schema.org/draft/2020-12/schema",
+     "properties": {},
+     "additionalProperties": false
+    },
+    "annotations": {
+     "readOnlyHint": true,
+     "destructiveHint": false,
+     "idempotentHint": true,
+     "openWorldHint": true
+    }
+   },
+   {
+    "name": "get_analytics",
+    "description": "Historical protocol analytics. wallet_flows with wallet and optional chainId returns chain-specific ZCHF transfer totals and largest counterparties. Use 'type' to select: 'time_series' (daily equity, savings, FPS price and realized earnings; removed indexer metrics are null — default), 'trades' (FPS equity buy/sell trades), 'minters' (minter application history), 'rate_history' (governance rate change timeline). Historical monetary values are in CHF only — no historical USD is provided (applying today's rate to past rows would be inaccurate); the current CHF/USD rate is exposed in the `fx` block for approximate conversion.",
+    "inputSchema": {
+     "type": "object",
+     "$schema": "https://json-schema.org/draft/2020-12/schema",
+     "properties": {
+      "chainId": {
+       "description": "Chain for wallet flows (default Ethereum).",
+       "type": "integer",
+       "exclusiveMinimum": 0,
+       "maximum": 9007199254740991
+      },
+      "type": {
+       "default": "time_series",
+       "description": "time_series | trades | minters | rate_history | wallet_flows (default time_series).",
+       "type": "string",
+       "enum": [
+        "time_series",
+        "trades",
+        "minters",
+        "rate_history",
+        "wallet_flows"
+       ]
+      },
+      "wallet": {
+       "description": "Ethereum address required for wallet_flows.",
+       "type": "string",
+       "pattern": "^0x[0-9a-fA-F]{40}$"
+      },
+      "days": {
+       "description": "Window in days for time_series, rate_history and wallet_flows (default 90, max 365).",
+       "type": "number"
+      },
+      "limit": {
+       "description": "Max rows or largest counterparties to return (default 20, max 100).",
+       "type": "number"
+      }
+     },
+     "additionalProperties": false
+    },
+    "annotations": {
+     "readOnlyHint": true,
+     "destructiveHint": false,
+     "idempotentHint": true,
+     "openWorldHint": true
+    }
+   },
+   {
+    "name": "get_knowledge",
+    "description": "For “What can I do with Frankencoin?”, call this tool with its default overview and lead with gettingStarted (buy, pay, save, borrow and invest). Topics: overview (default), what_is, faq, savings, governance (FCS vetoes/delegation and cross-chain vote snapshots), fcs (FCS mechanics and underlying FPS distinction), fcs_migration (FPS/WFPS migration), pool_shares (FCS investing and underlying FPS economics), minting, opening_positions, auctions, risks, reserve, api, compliance, frontends, token_addresses (including Ethereum-only FCS contract), links (official docs, CoW Swap and legacy FPS page). FCS references survive unavailable live docs. Use topic=website to list redesign pages, then page=<page id> and language=en|de for complete website content including association, press, security, glossary and integrations. The canonical FCS website is https://frankencoin.com/fcs; current official documentation takes precedence over historical audit summaries.",
+    "inputSchema": {
+     "type": "object",
+     "$schema": "https://json-schema.org/draft/2020-12/schema",
+     "properties": {
+      "topic": {
+       "default": "overview",
+       "description": "overview | what_is | faq | savings | governance | minting | opening_positions | auctions | risks | reserve | pool_shares | fcs | fcs_migration | api | compliance | frontends | token_addresses | links | website | index (default overview). Use index for discovered doc: selectors.",
+       "type": "string",
+       "maxLength": 256
+      },
+      "page": {
+       "description": "For topic=website only; omit to list all discovered page: selectors and named views. home | what_is | how_it_works | save_in_chf | borrow | savers | treasuries | exchanges_wallets | developers | integrate | collateral | referral | fcs | governance | transparency | security | compliance | insurance | compare | dollar | faq | glossary | use_cases | ecosystem | exchanges | token_addresses | frontends | news | press | association | navigation | footer | site | ui",
+       "type": "string",
+       "maxLength": 256
+      },
+      "language": {
+       "default": "en",
+       "description": "Website content language: en (default) | de. GitBook documentation remains in its source language.",
+       "type": "string",
+       "enum": [
+        "en",
+        "de"
+       ]
+      }
+     },
+     "additionalProperties": false
+    },
+    "annotations": {
+     "readOnlyHint": true,
+     "destructiveHint": false,
+     "idempotentHint": true,
+     "openWorldHint": true
+    }
+   },
+   {
+    "name": "get_news",
+    "description": "Frankencoin media coverage: press articles (titles, sources, dates, URLs), videos, real-world use cases, and ecosystem partners. Sourced live from the Frankencoin website repository.",
+    "inputSchema": {
+     "type": "object",
+     "$schema": "https://json-schema.org/draft/2020-12/schema",
+     "properties": {},
+     "additionalProperties": false
+    },
+    "annotations": {
+     "readOnlyHint": true,
+     "destructiveHint": false,
+     "idempotentHint": true,
+     "openWorldHint": true
+    }
+   },
+   {
+    "name": "get_insurance_products",
+    "description": "ZCHF-related third-party insurance products exposed as a dedicated ecosystem feature. Returns website-sourced insurance listings, including provider, covered risks and exclusions, URL, purchase flow, and Frankencoin Association role. Pricing and capacity are null when the site publishes no current quote. Use this for OpenCover ZCHF depeg cover and future ZCHF insurance integrations — not get_news.",
+    "inputSchema": {
+     "type": "object",
+     "$schema": "https://json-schema.org/draft/2020-12/schema",
+     "properties": {},
+     "additionalProperties": false
+    },
+    "annotations": {
+     "readOnlyHint": true,
+     "destructiveHint": false,
+     "idempotentHint": true,
+     "openWorldHint": true
+    }
+   },
+   {
+    "name": "get_merch",
+    "description": "Frankencoin merch store (merch.frankencoin.com). Returns a product snapshot (titles, prices, variants, images, URLs) PLUS `directAccess`: the store's native Shopify MCP endpoints so an agent can interact with the store DIRECTLY — live catalog search, cart, and checkout — instead of through this read-only server. Use directAccess for anything transactional; the product list is a convenience snapshot.",
+    "inputSchema": {
+     "type": "object",
+     "$schema": "https://json-schema.org/draft/2020-12/schema",
+     "properties": {},
+     "additionalProperties": false
+    },
+    "annotations": {
+     "readOnlyHint": true,
+     "destructiveHint": false,
+     "idempotentHint": true,
+     "openWorldHint": true
+    }
+   },
+   {
+    "name": "get_compliance",
+    "description": "Frankencoin (ZCHF) legal & regulatory compliance — every relevant paper and link in one call. Returns: Swiss FINMA classification (payment token, LEXR legal assessment + PDF), EU MiCA classification (no identifiable issuer, LEXR legal opinion + PDF), the ZCHF MiCA white paper and ESMA Interim MiCA Register entry, all third-party security audit reports (Code4rena, Decurity, ChainSecurity, BlockBite), the Compass Security bug-bounty programme, the compliance contact, and the legal disclaimer. Informational only — not legal advice.",
+    "inputSchema": {
+     "type": "object",
+     "$schema": "https://json-schema.org/draft/2020-12/schema",
+     "properties": {},
+     "additionalProperties": false
+    },
+    "annotations": {
+     "readOnlyHint": true,
+     "destructiveHint": false,
+     "idempotentHint": true,
+     "openWorldHint": true
+    }
+   },
+   {
+    "name": "get_risk",
+    "description": "Independent third-party risk ratings for Frankencoin (ZCHF) — the same ratings shown on frankencoin.com. 'pharos' returns the Pharos stablecoin-safety report card: an overall grade + 0–100 score plus v9 backing, exit and control pillars; the public grade feed provides an explicit overall-only fallback when detailed evidence is unavailable. 'xerberus' returns Xerberus composite on-chain risk scores (0–100) for the Frankencoin protocol, DAO, and Ethereum savings vault. Ratings are produced by external protocols, NOT the Frankencoin DAO. Use 'source' to select (default 'all').",
+    "inputSchema": {
+     "type": "object",
+     "$schema": "https://json-schema.org/draft/2020-12/schema",
+     "properties": {
+      "source": {
+       "default": "all",
+       "description": "all | pharos | xerberus (default all).",
+       "type": "string",
+       "enum": [
+        "all",
+        "pharos",
+        "xerberus"
+       ]
+      }
+     },
+     "additionalProperties": false
+    },
+    "annotations": {
+     "readOnlyHint": true,
+     "destructiveHint": false,
+     "idempotentHint": true,
+     "openWorldHint": true
+    }
+   },
+   {
+    "name": "get_dune_stats",
+    "description": "Read published Dune analytics results, with explicitly scoped Frankencoin indexer alternatives for unavailable or unverified queries: Ethereum positive-balance ZCHF/FPS address counts, 30-day gross Ethereum ZCHF mint events and daily savings totals. Check sources for scope and freshness; queries/duneStatus report Dune health even when a fallback works. No query execution. Unavailable metrics are null.",
+    "inputSchema": {
+     "type": "object",
+     "$schema": "https://json-schema.org/draft/2020-12/schema",
+     "properties": {},
+     "additionalProperties": false
+    },
+    "annotations": {
+     "readOnlyHint": true,
+     "destructiveHint": false,
+     "idempotentHint": true,
+     "openWorldHint": true
+    }
+   },
+   {
+    "name": "query_ponder",
+    "description": "Execute a raw GraphQL query against the Frankencoin on-chain indexer at ponder.frankencoin.com. Read-only queries only. Available entities: mintingHubV2PositionV2s, mintingHubV1PositionV1s, mintingHubV2ChallengeV2s, mintingHubV1ChallengeV1s, equityTrades, analyticDailyLogs, savingsActivity, savingsMappings, frankencoinMinters, eRC20Balances, eRC20TotalSupplys, leadrateRateChangeds, frankencoinProfitLosss, equityTradeCharts.",
+    "inputSchema": {
+     "type": "object",
+     "$schema": "https://json-schema.org/draft/2020-12/schema",
+     "properties": {
+      "query": {
+       "type": "string",
+       "minLength": 1,
+       "description": "Read-only GraphQL query string."
+      }
+     },
+     "required": [
+      "query"
+     ],
+     "additionalProperties": false
+    },
+    "annotations": {
+     "readOnlyHint": true,
+     "destructiveHint": false,
+     "idempotentHint": true,
+     "openWorldHint": true
+    }
+   }
+  ]
+ },
+ "jsonrpc": "2.0",
+ "id": 2
+}

@@ -1,0 +1,62 @@
+AmplifierStatus: chainId:Int, address:String, pool:String, usd:String, zchf:String, zchfIsToken0:Boolean, expiration:BigInt, limit:BigInt, priceAnchorX96:BigInt, totalBorrowed:BigInt, positionCount:Int, created:BigInt, updated:BigInt
+AmplifierPosition: chainId:Int, position:String, amplifier:String, owner:String, tickLow:Int, tickHigh:Int, liquidity:BigInt, borrowed:BigInt, created:BigInt, updated:BigInt
+AmplifierActivity: chainId:Int, txHash:String, count:BigInt, amplifier:String, position:String, kind:String, liquidity:BigInt, token0:BigInt, token1:BigInt, zchf:BigInt, totalBorrowed:BigInt, sender:String, created:BigInt, blockheight:BigInt
+BridgedAccountingReceivedSettlement: chain:BigInt, sender:String, created:BigInt, count:BigInt, kind:String, profits:BigInt, losses:BigInt
+CCIPAdminProposal: chainId:Int, hash:String, proposer:String, type:String, deadline:BigInt, status:String, details:String, created:BigInt, txHash:String, deniedAt:BigInt, deniedTxHash:String, enactedAt:BigInt, enactedTxHash:String
+CCIPAdminChain: chainId:Int, remoteChainSelector:BigInt, active:Boolean, remoteTokenAddress:String, outboundEnabled:Boolean, outboundCapacity:BigInt, outboundRate:BigInt, inboundEnabled:Boolean, inboundCapacity:BigInt, inboundRate:BigInt, rateLimitUpdatedAt:BigInt, rateLimitTxHash:String
+CommonActiveUser: id:String, lastActiveTime:BigInt
+CommonEcosystem: id:String, value:String, amount:BigInt
+EquityDelegation: owner:String, delegatedTo:String
+EquityTrade: kind:String, count:BigInt, trader:String, amount:BigInt, shares:BigInt, price:BigInt, created:BigInt, txHash:String
+EquityTradeChart: timestamp:BigInt, lastPrice:BigInt
+ERC20Status: chainId:Int, token:String, updated:BigInt, mint:BigInt, burn:BigInt, balance:BigInt, supply:BigInt
+ERC20Mint: chainId:Int, txHash:String, token:String, created:BigInt, blockheight:BigInt, count:BigInt, to:String, amount:BigInt
+ERC20Burn: chainId:Int, txHash:String, token:String, created:BigInt, blockheight:BigInt, count:BigInt, from:String, amount:BigInt
+ERC20TotalSupply: chainId:Int, token:String, created:BigInt, supply:BigInt
+ERC20Balance: chainId:Int, txHash:String, token:String, created:BigInt, blockheight:BigInt, count:BigInt, from:String, to:String, amount:BigInt, balanceFrom:BigInt, balanceTo:BigInt
+ERC20BalanceMapping: chainId:Int, token:String, updated:BigInt, account:String, mint:BigInt, burn:BigInt, balance:BigInt
+FCSWrapped: who:String, amount:BigInt, count:BigInt, created:BigInt, txHash:String
+FCSUnwrapped: who:String, amount:BigInt, count:BigInt, created:BigInt, txHash:String
+FCSDeposit: sender:String, owner:String, assets:BigInt, shares:BigInt, count:BigInt, created:BigInt, txHash:String
+FCSWithdraw: sender:String, receiver:String, owner:String, assets:BigInt, shares:BigInt, count:BigInt, created:BigInt, txHash:String
+FCSTradeChart: timestamp:BigInt, lastPrice:BigInt
+FCSShot: target:String, votesDestroyed:BigInt, count:BigInt, created:BigInt, txHash:String
+FCSFeeDaily: date:String, timestamp:BigInt, amount:BigInt, count:BigInt
+FrankencoinMinter: chainId:Int, txHash:String, minter:String, applicationPeriod:BigInt, applicationFee:BigInt, applyMessage:String, applyDate:BigInt, suggestor:String, denyMessage:String, denyDate:BigInt, denyTxHash:String, vetor:String
+FrankencoinProfitLoss: chainId:Int, minter:String, created:BigInt, count:BigInt, kind:String, amount:BigInt, profits:BigInt, losses:BigInt, perFPS:BigInt
+MinterGovernanceMinterAnnounced: chainId:Int, who:String, minter:String, timestamp:BigInt, count:BigInt, created:BigInt, txHash:String
+MinterGovernanceRewarded: chainId:Int, caller:String, amount:BigInt, token:String, count:BigInt, created:BigInt, txHash:String
+MintingHubV1Status: position:String, ownerTransfersCounter:BigInt, mintingUpdatesCounter:BigInt, challengeStartedCounter:BigInt, challengeAvertedBidsCounter:BigInt, challengeSucceededBidsCounter:BigInt
+MintingHubV1PositionV1: position:String, owner:String, zchf:String, collateral:String, price:BigInt, created:BigInt, isOriginal:Boolean, isClone:Boolean, denied:Boolean, denyDate:BigInt, closed:Boolean, original:String, minimumCollateral:BigInt, annualInterestPPM:Int, reserveContribution:Int, start:BigInt, cooldown:BigInt, expiration:BigInt, challengePeriod:BigInt, zchfName:String, zchfSymbol:String, zchfDecimals:Int, collateralName:String, collateralSymbol:String, collateralDecimals:Int, collateralBalance:BigInt, limitForPosition:BigInt, limitForClones:BigInt, availableForPosition:BigInt, availableForClones:BigInt, minted:BigInt
+MintingHubV1OwnerTransfersV1: version:Int, count:BigInt, txHash:String, created:BigInt, position:String, previousOwner:String, newOwner:String
+MintingHubV1MintingUpdateV1: count:BigInt, txHash:String, created:BigInt, position:String, owner:String, isClone:Boolean, collateral:String, collateralName:String, collateralSymbol:String, collateralDecimals:Int, size:BigInt, price:BigInt, minted:BigInt, sizeAdjusted:BigInt, priceAdjusted:BigInt, mintedAdjusted:BigInt, annualInterestPPM:Int, reserveContribution:Int, feeTimeframe:Int, feePPM:Int, feePaid:BigInt
+MintingHubV1ChallengeV1: position:String, number:BigInt, txHash:String, challenger:String, start:BigInt, created:BigInt, duration:BigInt, size:BigInt, liqPrice:BigInt, bids:BigInt, filledSize:BigInt, acquiredCollateral:BigInt, status:String
+MintingHubV1ChallengeBidV1: position:String, number:BigInt, numberBid:BigInt, txHash:String, bidder:String, created:BigInt, bidType:String, bid:BigInt, price:BigInt, filledSize:BigInt, acquiredCollateral:BigInt, challengeSize:BigInt
+MintingHubV2Status: position:String, ownerTransfersCounter:BigInt, mintingUpdatesCounter:BigInt, challengeStartedCounter:BigInt, challengeAvertedBidsCounter:BigInt, challengeSucceededBidsCounter:BigInt
+MintingHubV2PositionV2: position:String, owner:String, zchf:String, collateral:String, price:BigInt, created:BigInt, isOriginal:Boolean, isClone:Boolean, denied:Boolean, denyDate:BigInt, closed:Boolean, original:String, parent:String, minimumCollateral:BigInt, riskPremiumPPM:Int, reserveContribution:Int, start:BigInt, cooldown:BigInt, expiration:BigInt, challengePeriod:BigInt, zchfName:String, zchfSymbol:String, zchfDecimals:Int, collateralName:String, collateralSymbol:String, collateralDecimals:Int, collateralBalance:BigInt, limitForClones:BigInt, availableForClones:BigInt, availableForMinting:BigInt, minted:BigInt
+MintingHubV2OwnerTransfersV2: version:Int, count:BigInt, txHash:String, created:BigInt, position:String, previousOwner:String, newOwner:String
+MintingHubV2MintingUpdateV2: count:BigInt, txHash:String, created:BigInt, position:String, owner:String, isClone:Boolean, collateral:String, collateralName:String, collateralSymbol:String, collateralDecimals:Int, size:BigInt, price:BigInt, minted:BigInt, sizeAdjusted:BigInt, priceAdjusted:BigInt, mintedAdjusted:BigInt, annualInterestPPM:Int, basePremiumPPM:Int, riskPremiumPPM:Int, reserveContribution:Int, feeTimeframe:Int, feePPM:Int, feePaid:BigInt
+MintingHubV2ChallengeV2: position:String, number:BigInt, txHash:String, challenger:String, start:BigInt, created:BigInt, duration:BigInt, size:BigInt, liqPrice:BigInt, bids:BigInt, filledSize:BigInt, acquiredCollateral:BigInt, status:String
+MintingHubV2ChallengeBidV2: position:String, number:BigInt, numberBid:BigInt, txHash:String, bidder:String, created:BigInt, bidType:String, bid:BigInt, price:BigInt, filledSize:BigInt, acquiredCollateral:BigInt, challengeSize:BigInt
+MintingRevenueDaily: chainId:Int, date:String, hub:String, kind:String, timestamp:BigInt, excessProfit:BigInt, reserveReleased:BigInt, lossCovered:BigInt, count:BigInt
+PositionAggregatesV1: chainId:Int, totalMinted:BigInt, annualInterests:BigInt, updated:BigInt
+PositionAggregatesV2: chainId:Int, totalMinted:BigInt, annualInterests:BigInt, updated:BigInt
+PositionAggregatesV1History: chainId:Int, updated:BigInt, totalMinted:BigInt, annualInterests:BigInt
+PositionAggregatesV2History: chainId:Int, updated:BigInt, totalMinted:BigInt, annualInterests:BigInt
+PriceDiscovery: txHash:String, sender:String, source:String, created:BigInt, blockheight:BigInt, count:BigInt, price:BigInt, oracle:BigInt
+RollerV2Rolled: created:BigInt, count:BigInt, blockheight:BigInt, owner:String, source:String, collWithdraw:BigInt, repay:BigInt, target:String, collDeposit:BigInt, mint:BigInt
+SavingsStatus: chainId:Int, module:String, updated:BigInt, save:BigInt, withdraw:BigInt, interest:BigInt, balance:BigInt, rate:Int, counterSave:BigInt, counterWithdraw:BigInt, counterInterest:BigInt, counterRateProposed:BigInt, counterRateChanged:BigInt
+LeadrateRateChanged: chainId:Int, created:BigInt, blockheight:BigInt, count:BigInt, module:String, txHash:String, approvedRate:Int
+LeadRateProposed: chainId:Int, created:BigInt, blockheight:BigInt, count:BigInt, module:String, txHash:String, proposer:String, nextRate:Int, nextChange:Int
+SavingsMapping: chainId:Int, module:String, account:String, created:BigInt, updated:BigInt, save:BigInt, withdraw:BigInt, interest:BigInt, balance:BigInt, counterSave:BigInt, counterWithdraw:BigInt, counterInterest:BigInt
+SavingsActivity: chainId:Int, module:String, account:String, created:BigInt, blockheight:BigInt, count:BigInt, txHash:String, kind:String, amount:BigInt, rate:Int, save:BigInt, withdraw:BigInt, interest:BigInt, balance:BigInt
+SavingsReferrerMapping: chainId:Int, module:String, account:String, created:BigInt, updated:BigInt, balance:BigInt, referrer:String, referrerFee:Int
+SavingsReferrerEarnings: chainId:Int, module:String, account:String, created:BigInt, updated:BigInt, referrer:String, earnings:BigInt
+AnalyticTransactionLog: chainId:Int, count:BigInt, timestamp:BigInt, kind:String, amount:BigInt, txHash:String, totalInflow:BigInt, totalOutflow:BigInt, totalEquity:BigInt, totalSavings:BigInt, fpsTotalSupply:BigInt, fpsPrice:BigInt, realizedNetEarnings:BigInt, earningsPerFPS:BigInt
+AnalyticDailyLog: date:String, timestamp:BigInt, txHash:String, totalInflow:BigInt, totalOutflow:BigInt, totalEquity:BigInt, totalSavings:BigInt, fpsTotalSupply:BigInt, fpsPrice:BigInt, realizedNetEarnings:BigInt, earningsPerFPS:BigInt
+TransferReference: chainId:Int, count:BigInt, created:BigInt, txHash:String, sender:String, from:String, to:String, toBytes:String, targetChain:BigInt, amount:BigInt, reference:String
+FCSDelegation: chainId:Int, owner:String, delegatedTo:String
+MainnetVotesSynced: targetChain:BigInt, receiver:String, syncedVoters:String, count:BigInt, created:BigInt, txHash:String
+BridgedVotesReceived: chainId:Int, messageId:String, sourceChain:BigInt, totalVotes:BigInt, syncedVotes:String, created:BigInt, txHash:String
+StablecoinBridgeStatus: chainId:Int, bridge:String, token:String, version:Int, updated:BigInt, minted:BigInt, mintVolume:BigInt, burnVolume:BigInt, creditVolume:BigInt, payoutVolume:BigInt, mintCounter:BigInt, burnCounter:BigInt, creditCounter:BigInt, payoutCounter:BigInt
+StablecoinBridgeHistory: chainId:Int, txHash:String, logIndex:Int, bridge:String, kind:String, account:String, txFrom:String, amount:BigInt, minted:BigInt, created:BigInt, blockheight:BigInt
