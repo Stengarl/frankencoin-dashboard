@@ -1,0 +1,81 @@
+name: Refresh data and deploy dashboard
+
+# Every hour: rerun both pipelines, publish dashboard/ to GitHub Pages.
+# Also on a push that touches the page or the pipeline, and by hand (Actions tab > Run workflow).
+on:
+  schedule:
+    - cron: '7 * * * *'
+  push:
+    branches: [main]
+    paths: ['dashboard/**', 'pipeline/**.py', '.github/workflows/refresh.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write     # commit snapshots.json and the daily data files
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    env:
+      FC_TTL_H: '0.75'          # raw replies older than 45 min are fetched again; sealed history is kept
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0        # full history, to tell when the data files were last committed
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      # raw API replies, carried from run to run so each run only fetches what changed
+      - uses: actions/cache/restore@v4
+        with:
+          path: pipeline/cache
+          key: fc-cache-${{ github.run_id }}
+          restore-keys: fc-cache-
+
+      - name: Build protocol data
+        run: python -I -X utf8 pipeline/build_protocol.py
+
+      - name: Build venue data
+        run: python -I -X utf8 pipeline/build_venues.py
+
+      - uses: actions/cache/save@v4
+        if: always()
+        with:
+          path: pipeline/cache
+          key: fc-cache-${{ github.run_id }}
+
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dashboard
+
+      # Commit once a day, not every hour, so the repo does not grow by the hour:
+      # snapshots.json (daily TVL of venues with no backfill, kept nowhere else) when a new day appears,
+      # the two data files when the last committed ones are more than 23 h old.
+      - name: Commit snapshots and daily data
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          keys() { python -I -c "import json,sys;print(sorted(json.load(sys.stdin)))"; }
+          if [ "$(git show HEAD:pipeline/snapshots.json | keys)" != "$(keys < pipeline/snapshots.json)" ]; then git add pipeline/snapshots.json; fi
+          last=$(git log -1 --format=%ct -- dashboard/protocol.json)
+          if [ $(( $(date +%s) - ${last:-0} )) -gt 82800 ]; then git add dashboard/data.json dashboard/protocol.json; fi
+          if git diff --cached --quiet; then echo 'nothing to commit'; exit 0; fi
+          git commit -q -m "Data refresh $(date -u +%Y-%m-%dT%H:%MZ)"
+          for i in 1 2 3; do git pull --rebase --autostash -q && git push -q && exit 0; sleep 5; done
+          exit 1
+
+      - id: deployment
+        uses: actions/deploy-pages@v4

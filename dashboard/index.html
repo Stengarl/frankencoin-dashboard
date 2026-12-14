@@ -56,7 +56,10 @@ h2{font:700 22px/1.2 "Red Hat Display",sans-serif;margin:0;letter-spacing:-.01em
 .dates{display:inline-flex;align-items:center;gap:6px}
 .dates input{height:34px;padding:0 8px;border-radius:9px;border:1px solid var(--border);background:var(--surface);font-size:14px}
 .grow{flex:1}
-.asof{font-size:12px;color:var(--ink-muted)}
+.asof{font-size:12px;color:var(--ink-muted);font-family:ui-monospace,Consolas,monospace;white-space:nowrap}
+.asof a{color:inherit;text-decoration:none}.asof a:hover{color:var(--accent);text-decoration:underline}
+.asof .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--good);margin-right:7px;vertical-align:0}
+.asof .dot.stale{background:var(--gold)}
 /* KPIs */
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-bottom:8px}
 .kpi{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:14px 16px}
@@ -675,8 +678,9 @@ redemption discount d = ((S − q/2) / (S + R))⁴</code>
 
       <section class="m-sec" id="m-data" aria-labelledby="m-data-h">
         <small>5.1 · From source to page</small>
-        <h3 id="m-data-h">Figures are as of the last build, not live</h3>
-        <p>The page cannot call outside servers. Two scripts read the public sources, keep raw replies for 20 hours, and write one data file each. The page loads both files when it opens. "Data as of", in the range bar, is the build time.</p>
+        <h3 id="m-data-h">Figures are as of the last build, rebuilt every hour</h3>
+        <p>The page cannot call outside servers. Two scripts read the public sources and write one data file each. The page loads both files when it opens. A GitHub job runs the scripts every hour and publishes the result. History that can no longer change, such as full pages of old transfers, is kept between runs, so each run only fetches what is new.</p>
+        <p>The range bar shows how long ago the last build ran and the Ethereum block the Frankencoin indexer had reached at that moment. On-chain figures (supply, savings, positions, FPS) are as of that block. Prices and pool data from DefiLlama, GeckoTerminal and the others are as of the same hour, but those services can themselves lag by a few minutes. The dot turns gold when the last build is more than three hours old.</p>
         <figure class="m-fig">
           <svg viewBox="0 0 760 250" role="img" aria-label="Public sources are read by two scripts, build_venues and build_protocol, which write data.json and protocol.json; the page loads both files when it opens.">
             <defs><marker id="mk8" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
@@ -2174,6 +2178,20 @@ document.addEventListener('click', e => {
 $('#m-back').addEventListener('click', () => { const b = backTo; if (!b) return; setTab(b.t); window.scrollTo(0, b.y); });
 window.addEventListener('hashchange', () => { const t = tabOfHash(location.hash); if (!t) return; const sec = mSec(location.hash); if (sec) openMethod(sec.slice(2)); else setTab(t); });
 
+// ---------- freshness: "updated 22m ago · block 26 625 385" ----------
+function showAsof(src) {
+  const t = Date.parse(src.generatedAt.replace('Z', ':00Z')), blk = src.block;
+  const el = $('#asof');
+  el.title = 'Built ' + src.generatedAt.replace('T', ' ').replace('Z', ' UTC') + (blk ? ', Ethereum block ' + blk.number + ' (' + new Date(blk.timestamp * 1000).toISOString().slice(0, 16).replace('T', ' ') + ' UTC)' : '') + '. Rebuilt every hour.';
+  const draw = () => {
+    const m = Math.max(0, Math.round((Date.now() - t) / 60000));
+    const ago = m < 1 ? 'just now' : m < 60 ? m + 'm ago' : m < 48 * 60 ? Math.floor(m / 60) + 'h ' + (m % 60) + 'm ago' : Math.floor(m / 1440) + 'd ago';
+    el.innerHTML = `<span class="dot${m > 180 ? ' stale' : ''}" aria-hidden="true"></span>updated ${ago}` +
+      (blk ? ` · <a href="https://etherscan.io/block/${blk.number}" target="_blank" rel="noopener">block ${String(blk.number).replace(/\B(?=(\d{3})+(?!\d))/g, '\u202f')}</a>` : '');
+  };
+  draw(); setInterval(draw, 60000);
+}
+
 // ---------- boot ----------
 const getJSON = u => fetch(u).then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); });
 Promise.allSettled([getJSON('data.json'), getJSON('protocol.json')]).then(([dv, dp]) => {
@@ -2188,7 +2206,7 @@ Promise.allSettled([getJSON('data.json'), getJSON('protocol.json')]).then(([dv, 
     venueLede = `${V.length} venues on ${chains.size} chains (${[...chains].join(', ')}). Daily since 28 Oct 2023.`;
     $('#lede').textContent = venueLede;
   } else { $('#loading').textContent = 'Could not load the venue data (' + dv.reason.message + ').'; document.querySelector('#ccy button[data-c="USD"]').disabled = true; }
-  $('#asof').textContent = 'Data as of ' + base.generatedAt.replace('T', ' ').replace('Z', ' UTC');
+  showAsof(dp.status === 'fulfilled' ? dp.value : base);
   try { const c = localStorage.getItem('zchf-venues-ccy'); if ((c === 'USD' && dv.status === 'fulfilled') || c === 'CHF') { S.ccy = c; document.querySelectorAll('#ccy button').forEach(x => x.setAttribute('aria-pressed', x.dataset.c === c)); } } catch (e) {}
   if (dp.status === 'fulfilled') initProtocol(dp.value); else pwait('Could not load the protocol data (' + dp.reason.message + ').');
   try { const c = localStorage.getItem('zchf-venues-cat'); if (CAT[c]) S.cat = c; } catch (e) {}

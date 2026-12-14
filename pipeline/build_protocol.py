@@ -16,7 +16,7 @@ import os
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from fcutil import API, DAYS, N, ROOT, api, di, e18, fetch, log, ponder_all  # noqa: E402
+from fcutil import API, DAYS, N, ROOT, api, di, e18, fetch, log, ponder_all, ponder_block  # noqa: E402
 
 OUT = os.path.join(ROOT, 'dashboard', 'protocol.json')
 CHAIN = {1: 'Ethereum', 10: 'Optimism', 100: 'Gnosis', 137: 'Polygon', 146: 'Sonic', 8453: 'Base', 42161: 'Arbitrum', 43114: 'Avalanche'}
@@ -623,6 +623,7 @@ SV_OTHER = [max(0.0, TSAV[i] - (_sv[i] or 0)) if TSAV[i] is not None else SV_OTH
 log(f'  savings total today {(_sv[N-1] or 0) + SV_OTHER[N-1]:,.0f} (daily log {TSAV[N-1]})')
 data = dict(
     generatedAt=dt.datetime.now(dt.timezone.utc).strftime('%Y-%m-%dT%H:%MZ'),
+    block=ponder_block(),
     day0=DAYS[0], days=N,
     supply=[rnd(x) for x in SUP],
     collateral=dict(usd={k: [rnd(x) for x in s] for k, s in COL_OUT.items()}, other=COL_OTHER, live=COL_LIVE),

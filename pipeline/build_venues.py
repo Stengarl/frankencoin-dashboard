@@ -26,7 +26,8 @@ CACHE = os.path.join(ROOT, 'pipeline', 'cache')
 SNAP = os.path.join(ROOT, 'pipeline', 'snapshots.json')
 OUT = os.path.join(ROOT, 'dashboard', 'data.json')
 FRESH = '--fresh' in sys.argv
-TTL_H = 20
+TTL_H = float(os.environ.get('FC_TTL_H', 20))   # cache lifetime; the hourly GitHub job sets it below 1 h
+TTL_SEALED = 24 * 365                              # history that can no longer change (full past pages, closed windows)
 os.makedirs(CACHE, exist_ok=True)
 
 DAY0 = dt.date(2023, 10, 28)                       # Frankencoin launch
@@ -64,12 +65,18 @@ def _throttle(host, gap):
     _last[host] = time.time()
 
 
-def fetch(url, body=None, gap=0.0, ttl=TTL_H, tries=6):
+def fetch(url, body=None, gap=0.0, ttl=TTL_H, tries=6, sealed=None, post=None, stale_ok=True):
+    """sealed: check of a cached response that marks it final (kept whatever its age); post: shrink a response before caching;
+    stale_ok: when the source keeps refusing, fall back to the last saved reply, however old"""
     key = hashlib.sha1((url + json.dumps(body, sort_keys=True)).encode()).hexdigest()
     path = os.path.join(CACHE, key + '.json')
-    if not FRESH and os.path.exists(path) and time.time() - os.path.getmtime(path) < ttl * 3600:
-        with open(path, encoding='utf-8') as f:
-            return json.load(f)
+    if not FRESH and os.path.exists(path):
+        age = time.time() - os.path.getmtime(path)
+        if age < ttl * 3600 or sealed is not None:
+            with open(path, encoding='utf-8') as f:
+                cached = json.load(f)
+            if age < ttl * 3600 or sealed(cached):
+                return cached
     host = url.split('/')[2]
     for i in range(tries):
         _throttle(host, gap)
@@ -84,6 +91,9 @@ def fetch(url, body=None, gap=0.0, ttl=TTL_H, tries=6):
         except Exception:
             time.sleep(4 * (i + 1))
             continue
+        if not isinstance(data, (dict, list)):      # a bare string or number is an error page, never data
+            time.sleep(4 * (i + 1))
+            continue
         if isinstance(data, dict) and (data.get('status', {}) if isinstance(data.get('status'), dict) else {}).get('error_code') == 429:
             time.sleep(15)
             continue
@@ -91,14 +101,27 @@ def fetch(url, body=None, gap=0.0, ttl=TTL_H, tries=6):
                                        or 'too many' in str(data.get('message', '')).lower()):
             time.sleep(30 * (i + 1))     # Blockscout error (rate limit, timeout): retry, never cache
             continue
+        if post is not None:
+            data = post(data)
         with open(path, 'w', encoding='utf-8') as f:
             json.dump(data, f)
         return data
+    if not FRESH and os.path.exists(path) and stale_ok:
+        log('   source refused, using the last saved reply:', url[:110])
+        with open(path, encoding='utf-8') as f:
+            return json.load(f)
     raise RuntimeError('fetch failed: ' + url + ' ' + out.stdout[:300].decode('utf-8', 'replace'))
 
 
 def gt(path):
     return fetch('https://api.geckoterminal.com/api/v2' + path, gap=2.3)
+
+
+EVENTS = {'savingsActivitys', 'eRC20Balances'}   # never rewritten: full pages sorted by creation are final
+
+
+def _full_page(entity):
+    return lambda r: bool(((r.get('data') or {}).get(entity) or {}).get('pageInfo', {}).get('hasNextPage'))
 
 
 def ponder_all(entity, fields, where, order='created'):
@@ -109,7 +132,8 @@ def ponder_all(entity, fields, where, order='created'):
         a = f', after: "{after}"' if after else ''
         q = '{ %s(limit: 1000, orderBy: "%s", orderDirection: "asc", where: %s%s) { items { %s } pageInfo { hasNextPage endCursor } } }' % (
             entity, order, _gql_obj(where), a, fields)
-        r = fetch('https://ponder.frankencoin.com/', {'query': q}, gap=0.2)
+        r = fetch('https://ponder.frankencoin.com/', {'query': q}, gap=0.2,
+                  sealed=_full_page(entity) if entity in EVENTS and order == 'created' else None)
         if 'errors' in r:
             raise RuntimeError(json.dumps(r['errors'])[:400])
         d = r['data'][entity]
@@ -253,13 +277,21 @@ def blockscout_v2_tail(token, addr, decimals, from_block, bal):
     return pts
 
 
+def _slim_tokentx(d):
+    """keep only the fields blockscout_balance reads (full pages are cached for good)"""
+    if isinstance(d.get('result'), list):
+        d['result'] = [{k: t.get(k) for k in ('hash', 'logIndex', 'from', 'to', 'value', 'timeStamp', 'blockNumber')} for t in d['result']]
+    return d
+
+
 def blockscout_balance(token, addr, decimals, created=None):  # created kept for callers
     """daily balance of `token` held by `addr` on Ethereum, from eth.blockscout token transfers"""
     addr = addr.lower()
     bal, pts, start, seen = 0, [], 0, set()
     while True:
         try:
-            r = fetch(f'https://eth.blockscout.com/api?module=account&action=tokentx&address={addr}&contractaddress={token}&page=1&offset=5000&sort=asc&startblock={start}', gap=3, tries=2)
+            r = fetch(f'https://eth.blockscout.com/api?module=account&action=tokentx&address={addr}&contractaddress={token}&page=1&offset=5000&sort=asc&startblock={start}', gap=3, tries=2, stale_ok=False,
+                      sealed=lambda d: len(d.get('result') or []) >= 5000, post=_slim_tokentx)
         except RuntimeError:
             log('   blockscout v1 refused, finishing from block', start, 'with the v2 API')
             pts += blockscout_v2_tail(token, addr, decimals, start + 1 if start else 0, bal)
@@ -434,7 +466,7 @@ def curve_lp_fees(pool, tvl):
     s = start
     while s < end:
         e = s + 29 * 86400                       # the API refuses windows longer than ~30 days
-        r = fetch(f'{CURVE_PRICES}/snapshots/ethereum/{pool}?agg=day&start={s}&end={e}', gap=0.3, ttl=TTL_H if e < end - 2 * 86400 else 1)
+        r = fetch(f'{CURVE_PRICES}/snapshots/ethereum/{pool}?agg=day&start={s}&end={e}', gap=0.3, ttl=TTL_SEALED if e < end - 2 * 86400 else 1)
         for x in r.get('data') or []:
             if x.get('virtual_price'):
                 vp[int(x['timestamp'])] = float(x['virtual_price'])
@@ -547,7 +579,12 @@ for v in DEX:
                 ps = price_series(t.get('symbol', ''))
                 if ps is None:
                     continue
-                bal = blockscout_balance(t['address'], v['pool'], int(t.get('decimals') or 18), info.get('created'))
+                try:
+                    bal = blockscout_balance(t['address'], v['pool'], int(t.get('decimals') or 18), info.get('created'))
+                except (RuntimeError, AttributeError, KeyError, TypeError) as e:
+                    log('   transfer history unavailable, TVL estimated from the ZCHF side:', str(e)[:120])
+                    others = []
+                    break
                 others.append(mul(bal, ps))
         if others:
             tvl = add(zside, *others)

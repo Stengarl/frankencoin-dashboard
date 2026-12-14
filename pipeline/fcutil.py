@@ -13,7 +13,11 @@ import time
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CACHE = os.path.join(ROOT, 'pipeline', 'cache')
 FRESH = '--fresh' in sys.argv
-TTL_H = 20
+TTL_H = float(os.environ.get('FC_TTL_H', 20))   # cache lifetime; the hourly GitHub job sets it below 1 h
+# event lists that never change once written: their full pages (sorted by creation) are kept whatever their age
+EVENTS = {'frankencoinProfitLosss', 'equityTrades', 'fCSDeposits', 'fCSWithdraws', 'fCSWrappeds', 'fCSUnwrappeds', 'savingsActivitys',
+          'leadrateRateChangeds', 'mintingHubV1MintingUpdateV1s', 'mintingHubV2MintingUpdateV2s', 'mintingHubV1ChallengeBidV1s',
+          'mintingHubV2ChallengeBidV2s', 'eRC20Balances'}
 os.makedirs(CACHE, exist_ok=True)
 
 DAY0 = dt.date(2023, 10, 28)                       # Frankencoin launch
@@ -36,15 +40,18 @@ def di(ts):
 _last = {}
 
 
-def fetch(url, body=None, gap=0.2, ttl=TTL_H, tries=5, ok=None):
-    """ok: optional check of the parsed response; a response that fails it is neither cached nor returned"""
+def fetch(url, body=None, gap=0.2, ttl=TTL_H, tries=5, ok=None, sealed=None):
+    """ok: optional check of the parsed response; a response that fails it is neither cached nor returned.
+    sealed: check of a cached response that marks it final, so it is used whatever its age"""
     key = hashlib.sha1((url + json.dumps(body, sort_keys=True)).encode()).hexdigest()
     path = os.path.join(CACHE, key + '.json')
-    if not FRESH and os.path.exists(path) and time.time() - os.path.getmtime(path) < ttl * 3600:
-        with open(path, encoding='utf-8') as f:
-            cached = json.load(f)
-        if ok is None or ok(cached):
-            return cached
+    if not FRESH and os.path.exists(path):
+        age = time.time() - os.path.getmtime(path)
+        if age < ttl * 3600 or sealed is not None:
+            with open(path, encoding='utf-8') as f:
+                cached = json.load(f)
+            if (ok is None or ok(cached)) and (age < ttl * 3600 or sealed(cached)):
+                return cached
     host = url.split('/')[2]
     out = None
     for i in range(tries):
@@ -63,6 +70,9 @@ def fetch(url, body=None, gap=0.2, ttl=TTL_H, tries=5, ok=None):
         except Exception:
             time.sleep(3 * (i + 1))
             continue
+        if not isinstance(data, (dict, list)):      # a bare string or number is an error page, never data
+            time.sleep(3 * (i + 1))
+            continue
         if isinstance(data, dict) and data.get('errors') and not data.get('data'):
             time.sleep(3 * (i + 1))
             continue
@@ -72,6 +82,12 @@ def fetch(url, body=None, gap=0.2, ttl=TTL_H, tries=5, ok=None):
         with open(path, 'w', encoding='utf-8') as f:
             json.dump(data, f)
         return data
+    if not FRESH and os.path.exists(path):
+        with open(path, encoding='utf-8') as f:
+            cached = json.load(f)
+        if ok is None or ok(cached):
+            log('   source refused, using the last saved reply:', url[:110])
+            return cached
     raise RuntimeError('fetch failed: ' + url + ' ' + (out.stdout[:300].decode('utf-8', 'replace') if out else ''))
 
 
@@ -82,6 +98,20 @@ def _gql_obj(o):
     return '{' + ', '.join(parts) + '}'
 
 
+def _full_page(entity):
+    return lambda r: bool(((r.get('data') or {}).get(entity) or {}).get('pageInfo', {}).get('hasNextPage'))
+
+
+def ponder_block():
+    """Ethereum block the Frankencoin indexer has reached, read fresh: {number, timestamp}"""
+    try:
+        b = fetch(PONDER, {'query': '{ _meta { status } }'}, ttl=0)['data']['_meta']['status']['Ethereum']['block']
+        return dict(number=int(b['number']), timestamp=int(b['timestamp']))
+    except Exception as e:  # noqa: BLE001 - the page then shows no block
+        log('  indexer block unavailable:', e)
+        return None
+
+
 def ponder_all(entity, fields, where=None, order='created'):
     """every row of a Ponder list, paginated by cursor (1000 a page)"""
     items, after = [], None
@@ -90,7 +120,7 @@ def ponder_all(entity, fields, where=None, order='created'):
         a = f', after: "{after}"' if after else ''
         q = '{ %s(limit: 1000, orderBy: "%s", orderDirection: "asc"%s%s) { items { %s } pageInfo { hasNextPage endCursor } } }' % (
             entity, order, w, a, fields)
-        r = fetch(PONDER, {'query': q})
+        r = fetch(PONDER, {'query': q}, sealed=_full_page(entity) if entity in EVENTS and order == 'created' else None)
         if 'errors' in r:
             raise RuntimeError(json.dumps(r['errors'])[:400])
         d = r['data'][entity]
