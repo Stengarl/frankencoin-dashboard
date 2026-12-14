@@ -4,7 +4,7 @@ name: Refresh data and deploy dashboard
 # Also on a push that touches the page or the pipeline, and by hand (Actions tab > Run workflow).
 on:
   schedule:
-    - cron: '7 * * * *'
+    - cron: '17 * * * *'
   push:
     branches: [main]
     paths: ['dashboard/**', 'pipeline/**.py', '.github/workflows/refresh.yml']
