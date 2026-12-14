@@ -255,26 +255,28 @@ def zchf_balance(chain, addr):
     return ffill(from_points([(di(c), b) for c, _, b in ev])), (di(ev[0][0]) if ev else None)
 
 
-def blockscout_v2_tail(token, addr, decimals, from_block, bal):
-    """continue a balance from `from_block` to now with Blockscout's v2 API (newest first, 50 per page)"""
+V2_MAX_PAGES = 150     # 7,500 transfers at most; past that the history is left to the ZCHF-side estimate
+
+
+def blockscout_v2_tail(token, addr, from_block):
+    """transfers from `from_block` (inclusive) to now with Blockscout's v2 API (newest first, 50 per page).
+    Returns [(block, log_index, day, to, from, value_raw, hash)]."""
     items, params = [], ''
-    for _ in range(4000):
+    for k in range(V2_MAX_PAGES + 1):
+        if k == V2_MAX_PAGES:
+            raise RuntimeError(f'v2 tail longer than {V2_MAX_PAGES} pages from block {from_block}')
         r = fetch(f'https://eth.blockscout.com/api/v2/addresses/{addr}/token-transfers?type=ERC-20&token={token}' + params, gap=0.4, tries=6)
+        if not isinstance(r, dict):
+            raise RuntimeError('blockscout v2 reply is not an object')
         page = r.get('items') or []
         items += [x for x in page if int(x['block_number']) >= from_block]
         nxt = r.get('next_page_params')
         if not page or not nxt or int(page[-1]['block_number']) < from_block:
             break
         params = ''.join(f'&{k}={v}' for k, v in nxt.items())
-    pts = []
-    for x in sorted(items, key=lambda x: (int(x['block_number']), int(x['log_index']))):
-        v = int(x['total']['value']) / 10 ** decimals
-        if x['to']['hash'].lower() == addr:
-            bal += v
-        if x['from']['hash'].lower() == addr:
-            bal -= v
-        pts.append((di(ts_of(x['timestamp'])), bal))
-    return pts
+    return [(int(x['block_number']), int(x['log_index']), di(ts_of(x['timestamp'])), x['to']['hash'].lower(),
+             x['from']['hash'].lower(), int(x['total']['value']), x['transaction_hash'] if 'transaction_hash' in x else x.get('tx_hash'))
+            for x in items]
 
 
 def _slim_tokentx(d):
@@ -284,36 +286,69 @@ def _slim_tokentx(d):
     return d
 
 
+# Checkpoints of Blockscout histories, committed with the repo: balance and daily points up to a block whose
+# transfers are all more than two days old, so a run with an empty cache (the hourly GitHub job) only reads what follows.
+BS_CKPT = os.path.join(ROOT, 'pipeline', 'blockscout_history.json')
+bs_ckpt = {}
+if os.path.exists(BS_CKPT):
+    with open(BS_CKPT, encoding='utf-8') as f:
+        bs_ckpt = json.load(f)
+
+
 def blockscout_balance(token, addr, decimals, created=None):  # created kept for callers
     """daily balance of `token` held by `addr` on Ethereum, from eth.blockscout token transfers"""
     addr = addr.lower()
-    bal, pts, start, seen = 0, [], 0, set()
+    ck_id = f'{token.lower()}:{addr}'
+    ck = bs_ckpt.get(ck_id)                          # kept even with --fresh: Blockscout v1 no longer serves old pages
+    bal0, pts0, start = (ck['bal'], [(DAY0_ORD(d), b) for d, b in ck['pts']], ck['next']) if ck else (0, [], 0)
+    # v1 rows carry no log index: a transfer is identified by (block, tx hash, to, from, value), ordered by its
+    # position in the reply (v1) or its log index (v2)
+    ev, page_start = {}, start                       # key -> (block, order, day, to, from, value_raw)
     while True:
         try:
-            r = fetch(f'https://eth.blockscout.com/api?module=account&action=tokentx&address={addr}&contractaddress={token}&page=1&offset=5000&sort=asc&startblock={start}', gap=3, tries=2, stale_ok=False,
+            r = fetch(f'https://eth.blockscout.com/api?module=account&action=tokentx&address={addr}&contractaddress={token}&page=1&offset=5000&sort=asc&startblock={page_start}', gap=3, tries=2, stale_ok=False,
                       sealed=lambda d: len(d.get('result') or []) >= 5000, post=_slim_tokentx)
         except RuntimeError:
-            log('   blockscout v1 refused, finishing from block', start, 'with the v2 API')
-            pts += blockscout_v2_tail(token, addr, decimals, start + 1 if start else 0, bal)
+            log('   blockscout v1 refused, finishing from block', page_start, 'with the v2 API')
+            for b, li, d, to, fr, val, h in blockscout_v2_tail(token, addr, page_start):
+                ev.setdefault((b, (h or '').lower(), to, fr, val), (b, li, d, to, fr, val))
             break
         rows = r.get('result') or []
         new = 0
-        for t in rows:
-            key = (t['hash'], t.get('logIndex'), t['from'], t['to'], t['value'])
-            if key in seen:
+        for n, t in enumerate(rows):
+            b, to, fr, val = int(t['blockNumber']), t['to'].lower(), t['from'].lower(), int(t['value'])
+            key = (b, t['hash'].lower(), to, fr, val)
+            if key in ev:
                 continue
-            seen.add(key)
+            ev[key] = (b, len(ev) + n, di(t['timeStamp']), to, fr, val)
             new += 1
-            v = int(t['value']) / 10 ** decimals
-            if t['to'].lower() == addr:
-                bal += v
-            if t['from'].lower() == addr:
-                bal -= v
-            pts.append((di(t['timeStamp']), bal))
         if len(rows) < 5000 or not new:
             break
-        start = int(rows[-1]['blockNumber'])
+        page_start = int(rows[-1]['blockNumber'])
+    bal, pts, frozen = bal0, list(pts0), None
+    cut = N - 3                                      # transfers on or before this day are final
+    for b, _, d, to, fr, val in sorted(ev.values(), key=lambda e: (e[0], e[1])):
+        v = val / 10 ** decimals
+        if to == addr:
+            bal += v
+        if fr == addr:
+            bal -= v
+        pts.append((d, bal))
+        if d <= cut:
+            frozen = (b, bal, len(pts))
+    if frozen and (not ck or frozen[0] + 1 > ck['next']):
+        daily = {}
+        for d, b in pts[:frozen[2]]:
+            daily[d] = b
+        bs_ckpt[ck_id] = dict(next=frozen[0] + 1, bal=frozen[1], pts=[[DAYS[d] if 0 <= d < N else d, b] for d, b in sorted(daily.items())])
+        with open(BS_CKPT, 'w', encoding='utf-8') as f:
+            json.dump(bs_ckpt, f, indent=0, sort_keys=True)
     return ffill(from_points(pts))
+
+
+def DAY0_ORD(d):
+    """day index of an ISO date saved in a checkpoint"""
+    return (dt.date.fromisoformat(d) - DAY0).days if isinstance(d, str) else d
 
 
 # ---------------------------------------------------------------- snapshots (forward history for what has no backfill)

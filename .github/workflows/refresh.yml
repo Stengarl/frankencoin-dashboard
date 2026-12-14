@@ -22,7 +22,7 @@ concurrency:
 jobs:
   refresh:
     runs-on: ubuntu-latest
-    timeout-minutes: 150
+    timeout-minutes: 75
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
@@ -40,20 +40,26 @@ jobs:
       # raw API replies, carried from run to run so each run only fetches what changed
       - uses: actions/cache/restore@v4
         with:
-          path: pipeline/cache
+          path: |
+            pipeline/cache
+            pipeline/blockscout_history.json
           key: fc-cache-${{ github.run_id }}
           restore-keys: fc-cache-
 
       - name: Build protocol data
+        timeout-minutes: 20
         run: python -I -X utf8 pipeline/build_protocol.py
 
       - name: Build venue data
+        timeout-minutes: 45
         run: python -I -X utf8 pipeline/build_venues.py
 
       - uses: actions/cache/save@v4
         if: always()
         with:
-          path: pipeline/cache
+          path: |
+            pipeline/cache
+            pipeline/blockscout_history.json
           key: fc-cache-${{ github.run_id }}
 
       - uses: actions/configure-pages@v5
@@ -63,7 +69,8 @@ jobs:
 
       # Commit once a day, not every hour, so the repo does not grow by the hour:
       # snapshots.json (daily TVL of venues with no backfill, kept nowhere else) when a new day appears,
-      # the two data files when the last committed ones are more than 23 h old.
+      # the two data files and the Blockscout checkpoints when the last committed data is more than 23 h old.
+      # (Between those commits, the Actions cache carries the checkpoints from run to run.)
       - name: Commit snapshots and daily data
         run: |
           git config user.name 'github-actions[bot]'
@@ -71,7 +78,7 @@ jobs:
           keys() { python -I -c "import json,sys;print(sorted(json.load(sys.stdin)))"; }
           if [ "$(git show HEAD:pipeline/snapshots.json | keys)" != "$(keys < pipeline/snapshots.json)" ]; then git add pipeline/snapshots.json; fi
           last=$(git log -1 --format=%ct -- dashboard/protocol.json)
-          if [ $(( $(date +%s) - ${last:-0} )) -gt 82800 ]; then git add dashboard/data.json dashboard/protocol.json; fi
+          if [ $(( $(date +%s) - ${last:-0} )) -gt 82800 ]; then git add dashboard/data.json dashboard/protocol.json pipeline/blockscout_history.json; fi
           if git diff --cached --quiet; then echo 'nothing to commit'; exit 0; fi
           git commit -q -m "Data refresh $(date -u +%Y-%m-%dT%H:%MZ)"
           for i in 1 2 3; do git pull --rebase --autostash -q && git push -q && exit 0; sleep 5; done
