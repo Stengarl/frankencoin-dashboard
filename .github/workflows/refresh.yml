@@ -2,6 +2,8 @@ name: Refresh data and deploy dashboard
 
 # Every hour: rerun both pipelines, publish dashboard/ to GitHub Pages.
 # Also on a push that touches the page or the pipeline, and by hand (Actions tab > Run workflow).
+# GitHub's cron never fired for this repo, so each run also starts the next one (job `next`, below);
+# the cron stays as a backup should the chain ever break.
 on:
   schedule:
     - cron: '17 * * * *'
@@ -14,15 +16,15 @@ permissions:
   contents: write     # commit snapshots.json and the daily data files
   pages: write
   id-token: write
-
-concurrency:
-  group: pages
-  cancel-in-progress: false
+  actions: write      # start the next run
 
 jobs:
   refresh:
     runs-on: ubuntu-latest
     timeout-minutes: 75
+    concurrency:
+      group: pages
+      cancel-in-progress: false
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
@@ -86,3 +88,24 @@ jobs:
 
       - id: deployment
         uses: actions/deploy-pages@v4
+
+  # Wait for the next hh:17 and start the next run, unless another run of this workflow is already
+  # queued or running (that one carries the chain on). Sleeping costs nothing on a public repo.
+  next:
+    needs: refresh
+    if: always() && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    steps:
+      - name: Wait for the next slot, then start the next run
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          now=$(date -u +%s); m=$(( (now / 60) % 60 ))
+          wait=$(( ((17 - m + 60) % 60) * 60 - now % 60 )); [ $wait -lt 600 ] && wait=$(( wait + 3600 ))
+          echo "next run in $((wait / 60)) min"; sleep $wait
+          others=$(gh run list -R "$REPO" -w refresh.yml --json databaseId,status \
+            -q "[.[] | select(.databaseId != ${{ github.run_id }} and (.status == \"queued\" or .status == \"in_progress\" or .status == \"waiting\" or .status == \"pending\"))] | length")
+          if [ "${others:-0}" -gt 0 ]; then echo "another run is active: it starts the next one"; exit 0; fi
+          gh workflow run refresh.yml -R "$REPO" --ref main
