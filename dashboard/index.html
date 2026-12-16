@@ -317,6 +317,7 @@ tfoot td{font-weight:600;border-top:1px solid var(--border-strong);border-bottom
     <div class="tabs" role="tablist" aria-label="Dashboard view">
       <button role="tab" id="tb-venues" data-tab="venues" aria-selected="true" aria-controls="tab-venues">Venues</button>
       <button role="tab" id="tb-protocol" data-tab="protocol" aria-selected="false" aria-controls="tab-protocol">Protocol</button>
+      <button role="tab" id="tb-market" data-tab="market" aria-selected="false" aria-controls="tab-market">Market</button>
       <button role="tab" id="tb-liq" data-tab="liq" aria-selected="false" aria-controls="tab-liq">Liquidations</button>
       <button role="tab" id="tb-fcs" data-tab="fcs" aria-selected="false" aria-controls="tab-fcs">FCS / FPS</button>
       <button role="tab" id="tb-method" data-tab="method" aria-selected="false" aria-controls="tab-method">Methodology</button>
@@ -345,6 +346,25 @@ tfoot td{font-weight:600;border-top:1px solid var(--border-strong);border-bottom
         <div id="zchf-charts"></div>
         <p class="cc-note">Sources: <a href="https://api.frankencoin.com" target="_blank" rel="noopener">Frankencoin API</a> and <a href="https://ponder.frankencoin.com" target="_blank" rel="noopener">Ponder indexer</a> (supply, savings, positions, equity log), <a href="https://defillama.com/protocol/frankencoin" target="_blank" rel="noopener">DefiLlama</a> (collateral history), <a href="https://www.geckoterminal.com" target="_blank" rel="noopener">GeckoTerminal</a> (DEX pools).</p>
       </section>
+    </div>
+  </div>
+  <div id="tab-market" role="tabpanel" aria-labelledby="tb-market" hidden>
+    <div class="kpis" id="mkpis"></div>
+    <p class="loading" data-pwait>Loading market data…</p>
+    <div data-pbody hidden>
+      <section id="sec-peg">
+        <div class="sec-head"><h2>Price against the Swiss franc</h2><p>What one ZCHF traded for, in CHF.</p></div>
+        <div id="peg-chart"></div>
+      </section>
+      <section id="sec-volume">
+        <div class="sec-head"><h2>Trading volume</h2><p>ZCHF traded on DEX pools, all chains, and on Kraken.</p></div>
+        <div id="vol-chart"></div>
+      </section>
+      <section id="sec-depth">
+        <div class="sec-head"><h2>Depth</h2><p>How much ZCHF can be sold or bought before the price moves by 1%.</p></div>
+        <div id="depth-card"></div>
+      </section>
+      <p class="cc-note">Sources: <a href="https://defillama.com" target="_blank" rel="noopener">DefiLlama</a> (ZCHF in USD), <a href="https://www.kraken.com" target="_blank" rel="noopener">Kraken</a> (USD/CHF, ZCHF/CHF and ZCHF/USD), <a href="https://www.geckoterminal.com" target="_blank" rel="noopener">GeckoTerminal</a> (DEX volume), <a href="https://kyberswap.com" target="_blank" rel="noopener">KyberSwap</a> (depth quotes).</p>
     </div>
   </div>
   <div id="tab-liq" role="tabpanel" aria-labelledby="tb-liq" hidden>
@@ -380,7 +400,7 @@ tfoot td{font-weight:600;border-top:1px solid var(--border-strong);border-bottom
   <div id="tab-method" role="tabpanel" aria-labelledby="tb-method" hidden>
    <div class="m-grid">
     <article class="m-doc">
-      <p class="m-lead">Each tab of the dashboard has its part below. Every figure comes from public data: the Frankencoin API and its Ponder indexer for the protocol, DefiLlama, GeckoTerminal and each venue's own API for the markets around it. Nothing is fetched live. Two scripts read those sources and write two data files, and the page draws from them (part 5).</p>
+      <p class="m-lead">Each tab of the dashboard has its part below. Every figure comes from public data: the Frankencoin API and its Ponder indexer for the protocol, DefiLlama, GeckoTerminal and each venue's own API for the markets around it. Nothing is fetched live. Two scripts read those sources and write two data files, and the page draws from them (part 6).</p>
       <section class="m-sec" id="m-terms" aria-labelledby="m-terms-h">
         <small>Terms</small>
         <h3 id="m-terms-h">Words used on every tab</h3>
@@ -440,7 +460,7 @@ tfoot td{font-weight:600;border-top:1px solid var(--border-strong);border-bottom
       <section class="m-sec" id="m-minting" aria-labelledby="m-minting-h">
         <small>2.1 · Minting</small>
         <h3 id="m-minting-h">A loan pays its interest and its reserve on the day it is minted</h3>
-        <p>A borrower locks collateral in a position and mints ZCHF against it, up to collateral × the liquidation price they chose. No oracle checks that price: challenges do (3.1). The borrower owes the full amount minted but receives less, because two slices are taken at once.</p>
+        <p>A borrower locks collateral in a position and mints ZCHF against it, up to collateral × the liquidation price they chose. No oracle checks that price: challenges do (4.1). The borrower owes the full amount minted but receives less, because two slices are taken at once.</p>
         <figure class="m-fig">
           <svg viewBox="0 0 760 262" role="img" aria-label="A new loan: the borrower locks collateral in a position, which mints ZCHF. The minted amount splits into the part paid to the borrower, the minter reserve, and interest for the whole term paid to the equity.">
             <defs><marker id="mk1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
@@ -490,7 +510,7 @@ tfoot td{font-weight:600;border-top:1px solid var(--border-strong);border-bottom
             <text class="dg-t" x="0" y="64">Booked</text><text class="dg-s" x="0" y="81">Frankencoin's figure</text>
             <line class="bl" x1="160" y1="90" x2="744" y2="90"/>
             <rect x="160" y="24" width="14" height="66" rx="2" style="fill:var(--s4)"/><text class="dg-s" x="182" y="38">8,000 on day one</text>
-            <text class="dg-t" x="0" y="154">Spread over the term</text><text class="dg-s" x="0" y="171">second row of returns (4.3)</text>
+            <text class="dg-t" x="0" y="154">Spread over the term</text><text class="dg-s" x="0" y="171">second row of returns (5.3)</text>
             <line class="bl" x1="160" y1="180" x2="744" y2="180"/>
             <g style="fill:var(--s4)"><rect x="160" y="177" width="14" height="3"/><rect x="183.3" y="177" width="14" height="3"/><rect x="206.7" y="177" width="14" height="3"/><rect x="230" y="177" width="14" height="3"/><rect x="253.3" y="177" width="14" height="3"/><rect x="276.7" y="177" width="14" height="3"/><rect x="300" y="177" width="14" height="3"/><rect x="323.3" y="177" width="14" height="3"/><rect x="346.7" y="177" width="14" height="3"/><rect x="370" y="177" width="14" height="3"/><rect x="393.3" y="177" width="14" height="3"/><rect x="416.7" y="177" width="14" height="3"/><rect x="433" y="147" width="14" height="33" rx="2"/></g>
             <text class="dg-s" x="160" y="168">333 a month</text><text class="dg-s" x="455" y="160">4,000 not yet earned,</text><text class="dg-s" x="455" y="175">counted at close</text>
@@ -533,10 +553,40 @@ tfoot td{font-weight:600;border-top:1px solid var(--border-strong);border-bottom
       </section>
 
       <!-- Part 3 -->
-      <header class="m-band"><div><h2><small>Part 3</small>Liquidations</h2><p>Open debt by distance to liquidation and by expiry, and every challenge since launch.</p></div><button type="button" data-goto="liq">Open Liquidations</button></header>
+      <header class="m-band"><div><h2><small>Part 3</small>Market</h2><p>The price of ZCHF in Swiss francs, how much of it trades, and how much can change hands before the price moves.</p></div><button type="button" data-goto="market">Open Market</button></header>
+
+      <section class="m-sec" id="m-peg" aria-labelledby="m-peg-h">
+        <small>3.1 · Price in CHF</small>
+        <h3 id="m-peg-h">The CHF price is the dollar price of ZCHF times the dollar's price in francs</h3>
+        <p>On-chain, ZCHF trades against USDC, USDT and crvUSD, not against francs. So the market price is DefiLlama's daily ZCHF price in USD, taken a few minutes before midnight UTC, times Kraken's USD/CHF close at midnight UTC. Both are read at the same moment, so a move of the dollar against the franc does not show up as a move of ZCHF.</p>
+        <p>Kraken has listed ZCHF/CHF since 8 Oct 2026. Its daily close is the second line, on days with at least one trade. It needs no exchange rate, but the book is thin and one small trade can set the close.</p>
+        <p>The gap to 1 CHF is in basis points: 100 bps = 1%. The legend and the KPI give the average of the daily gap, sign ignored, over the chart range, and count the days more than 0.5% away. Weekly and monthly points are averages of the daily prices, so they hide single bad days; the tooltip gives the lowest and highest daily price of the interval.</p>
+        <p>What the gap also contains: USDT or USDC trading a little off $1, and the difference between DefiLlama's price and the pools'. Since Dec 2024 the median gap is about 20 bps. A daily price shows nothing of what happened within the day.</p>
+        <p><b>ZCHF price now</b> is a live quote at build time: 100 ZCHF sold for USDC on Ethereum through KyberSwap, times Kraken's last USD/CHF trade.</p>
+      </section>
+
+      <section class="m-sec" id="m-mvolume" aria-labelledby="m-mvolume-h">
+        <small>3.2 · Trading volume</small>
+        <h3 id="m-mvolume-h">Each pool and each Kraken market counts the ZCHF trades it executed</h3>
+        <p>DEX volume is the daily USD volume of every pool on the Venues tab, from GeckoTerminal, all chains summed and grouped by protocol. It includes pools that pair ZCHF with FCS, WETH or gold. Stabull pools are not indexed by GeckoTerminal and are missing.</p>
+        <p>Kraken volume is the daily volume of ZCHF/CHF and ZCHF/USD, in ZCHF, from 8 Oct 2026. Other centralised exchanges are not counted.</p>
+        <p>An aggregator that splits one order over three pools adds its part to each pool, so the order counts once. An order that passes through two ZCHF pools in a row (USDC to ZCHF to crvUSD, say) counts in both.</p>
+      </section>
+
+      <section class="m-sec" id="m-depth" aria-labelledby="m-depth-h">
+        <small>3.3 · Depth</small>
+        <h3 id="m-depth-h">Depth is the largest trade that moves the price by a given amount</h3>
+        <p>At each build the script asks KyberSwap for its best route between ZCHF and USDC on Ethereum, Base and Optimism, the three chains with ZCHF/USDC pools, for growing sizes: 100, 10k, 25k, 50k, 100k, 200k, 400k, 800k, 1.6M and 3.2M ZCHF. The price impact of a size is 1 − its average price / the price of 100 ZCHF. It stops at the first size past 1%.</p>
+        <p>The size at 0.25%, 0.5% or 1% is read between the two quoted sizes around it, on a log scale, then summed over the three chains. The buy side is the same with USDC going in, sized at the 100 ZCHF price.</p>
+        <p>The sum is not one market: a seller who wants all of it has to split the order across chains. Routes use every DEX KyberSwap knows on a chain, so liquidity against crvUSD or WETH counts when the route goes through it. Kraken's book and gas are not included.</p>
+        <p>Depth has no public history. The script keeps the last quote of each day from 16 Dec 2026, and the chart appears once there are two days.</p>
+      </section>
+
+      <!-- Part 4 -->
+      <header class="m-band"><div><h2><small>Part 4</small>Liquidations</h2><p>Open debt by distance to liquidation and by expiry, and every challenge since launch.</p></div><button type="button" data-goto="liq">Open Liquidations</button></header>
 
       <section class="m-sec" id="m-challenge" aria-labelledby="m-challenge-h">
-        <small>3.1 · Challenges</small>
+        <small>4.1 · Challenges</small>
         <h3 id="m-challenge-h">A challenge tests the liquidation price in two phases</h3>
         <p>Anyone can challenge a position by locking the same collateral. The challenge then runs for up to two challenge periods.</p>
         <figure class="m-fig">
@@ -562,7 +612,7 @@ tfoot td{font-weight:600;border-top:1px solid var(--border-strong);border-bottom
       </section>
 
       <section class="m-sec" id="m-distance" aria-labelledby="m-distance-h">
-        <small>3.2 · Distance to liquidation</small>
+        <small>4.2 · Distance to liquidation</small>
         <h3 id="m-distance-h">Distance is how far the collateral price can fall before a challenge pays</h3>
         <figure class="m-fig">
           <svg viewBox="0 0 760 96" role="img" aria-label="On a price scale, a liquidation price of 70 and a market price of 100 give a distance of 1 minus 70 over 100, or 30%.">
@@ -579,16 +629,16 @@ tfoot td{font-weight:600;border-top:1px solid var(--border-strong);border-bottom
       </section>
 
       <section class="m-sec" id="m-expiry" aria-labelledby="m-expiry-h">
-        <small>3.3 · Expiry</small>
+        <small>4.3 · Expiry</small>
         <h3 id="m-expiry-h">At expiry a loan is repaid, rolled, or its collateral sold</h3>
         <p>Debt open at the end of the range, by month of expiry. Interest is prepaid up to expiry. Then the borrower repays, or rolls into a new position and prepays again. If neither happens, the collateral can be bought at a price that falls over time. "Expired" is debt past its expiry and still open.</p>
       </section>
 
-      <!-- Part 4 -->
-      <header class="m-band"><div><h2><small>Part 4</small>FCS / FPS</h2><p>What moved the equity, what holders earned, and the price of FCS on DEXes.</p></div><button type="button" data-goto="fcs">Open FCS / FPS</button></header>
+      <!-- Part 5 -->
+      <header class="m-band"><div><h2><small>Part 5</small>FCS / FPS</h2><p>What moved the equity, what holders earned, and the price of FCS on DEXes.</p></div><button type="button" data-goto="fcs">Open FCS / FPS</button></header>
 
       <section class="m-sec" id="m-fps-price" aria-labelledby="m-fps-price-h">
-        <small>4.1 · FPS price</small>
+        <small>5.1 · FPS price</small>
         <h3 id="m-fps-price-h">The FPS price is three times the equity per share</h3>
         <code class="m-f">FPS price = 3 × equity / FPS supply
 new supply = supply × (new equity / equity)^(1/3)</code>
@@ -596,7 +646,7 @@ new supply = supply × (new equity / equity)^(1/3)</code>
       </section>
 
       <section class="m-sec" id="m-returns" aria-labelledby="m-returns-h">
-        <small>4.2 · Returns</small>
+        <small>5.2 · Returns</small>
         <h3 id="m-returns-h">What holders earned = the protocol's return on equity + the curve effect</h3>
         <p>Each P&amp;L chart opens with three figures over the chart range.</p>
         <figure class="m-fig">
@@ -612,14 +662,14 @@ new supply = supply × (new equity / equity)^(1/3)</code>
       </section>
 
       <section class="m-sec" id="m-prepaid" aria-labelledby="m-prepaid-h">
-        <small>4.3 · Prepaid interest</small>
+        <small>5.3 · Prepaid interest</small>
         <h3 id="m-prepaid-h">A second return on equity spreads each loan's interest over its term</h3>
         <p>Frankencoin's figure counts interest on the day a borrower pays it, which can be years ahead of the time it covers. The second row of figures spreads each upfront payment evenly over its loan's term, and counts what remains when the position closes (see the figure in 2.4). Equity, price and supply are the same in both rows; only the timing differs.</p>
         <p><b>Interest booked in advance, not yet earned</b> is the upfront interest received during the range that covers days after its end, with the total still unearned. <b>Interest from collateral with no DEX market</b> is the share of booked interest paid by positions whose collateral has under $10k of DEX liquidity (2.6). That interest came out of ZCHF lent against the same collateral, so it only becomes real income if the loan is repaid. The largest single upfront payment in the range is named under the figures.</p>
       </section>
 
       <section class="m-sec" id="m-equity-moves" aria-labelledby="m-equity-moves-h">
-        <small>4.4 · Gains and losses</small>
+        <small>5.4 · Gains and losses</small>
         <h3 id="m-equity-moves-h">Every ZCHF that enters or leaves the equity is sorted into one item</h3>
         <p>Each profit or loss event of the Equity contract (Ponder) is sorted by the contract that triggered it. Savings modules and the CCIP bridge accounting: savings cost. Minting Hub profits and losses, netted per transaction: auction gain or liquidation loss. Profits of exactly 1,000 or 1,200 ZCHF: proposal fees. Other profits: borrower interest. Investments and redemptions come from equity trades, with the 0.3% fee split out. The items add up to the daily equity log to the ZCHF.</p>
         <div class="m-gl">
@@ -642,7 +692,7 @@ new supply = supply × (new equity / equity)^(1/3)</code>
       </section>
 
       <section class="m-sec" id="m-fcs" aria-labelledby="m-fcs-h">
-        <small>4.5 · FCS</small>
+        <small>5.5 · FCS</small>
         <h3 id="m-fcs-h">FCS is a share of FPS, valued at the equity</h3>
         <code class="m-f">FCS assets = equity × FCS supply / FPS supply
 redemption discount d = ((S − q/2) / (S + R))⁴</code>
@@ -651,7 +701,7 @@ redemption discount d = ((S − q/2) / (S + R))⁴</code>
       </section>
 
       <section class="m-sec" id="m-fcs-dex" aria-labelledby="m-fcs-dex-h">
-        <small>4.6 · FCS on DEXes</small>
+        <small>5.6 · FCS on DEXes</small>
         <h3 id="m-fcs-dex-h">The contract puts a floor and a ceiling around the DEX price</h3>
         <figure class="m-fig">
           <svg viewBox="0 0 760 214" role="img" aria-label="The contract mints FCS at the FPS price plus 0.3% and redeems at the FPS price times the discount. Between the two, the DEX price can drift without arbitrage. Above, buying from the contract is cheaper. Below, buying on a DEX and redeeming pays.">
@@ -673,11 +723,11 @@ redemption discount d = ((S − q/2) / (S + R))⁴</code>
         <p>The cost table quotes the same purchase two ways at build time. DEX: KyberSwap's best route over all Ethereum pools, gas excluded. Contract: Frankencoin's preview of an FCS deposit, which follows the FPS curve and adds 0.3%. Price impact = average price / price of a 100 ZCHF buy − 1.</p>
       </section>
 
-      <!-- Part 5 -->
-      <header class="m-band"><div><h2><small>Part 5</small>Data</h2><p>Where the numbers come from and how fresh they are.</p></div></header>
+      <!-- Part 6 -->
+      <header class="m-band"><div><h2><small>Part 6</small>Data</h2><p>Where the numbers come from and how fresh they are.</p></div></header>
 
       <section class="m-sec" id="m-data" aria-labelledby="m-data-h">
-        <small>5.1 · From source to page</small>
+        <small>6.1 · From source to page</small>
         <h3 id="m-data-h">Figures are as of the last build, rebuilt every hour</h3>
         <p>The page cannot call outside servers. Two scripts read the public sources and write one data file each. The page loads both files when it opens. A GitHub job runs the scripts every hour and publishes the result. History that can no longer change, such as full pages of old transfers, is kept between runs, so each run only fetches what is new.</p>
         <p>The range bar shows how long ago the last build ran and the Ethereum block the Frankencoin indexer had reached at that moment. On-chain figures (supply, savings, positions, FPS) are as of that block. Prices and pool data from DefiLlama, GeckoTerminal and the others are as of the same hour, but those services can themselves lag by a few minutes. The dot turns gold when the last build is more than three hours old.</p>
@@ -689,12 +739,12 @@ redemption discount d = ((S − q/2) / (S + R))⁴</code>
             <rect class="dg-box" x="0" y="84" width="180" height="32" rx="7"/><text class="dg-t" x="12" y="105">DefiLlama</text>
             <rect class="dg-box" x="0" y="124" width="180" height="32" rx="7"/><text class="dg-t" x="12" y="145">GeckoTerminal</text>
             <rect class="dg-box" x="0" y="164" width="180" height="32" rx="7"/><text class="dg-t" x="12" y="185">Curve, Morpho, Merkl</text>
-            <rect class="dg-box" x="0" y="204" width="180" height="32" rx="7"/><text class="dg-t" x="12" y="225">KyberSwap, Blockscout</text></g>
+            <rect class="dg-box" x="0" y="204" width="180" height="32" rx="7"/><text class="dg-t" x="12" y="225">Kraken, Kyber, Blockscout</text></g>
             <g class="dg-ln"><line x1="180" y1="20" x2="214" y2="20"/><line x1="180" y1="60" x2="214" y2="60"/><line x1="180" y1="100" x2="214" y2="100"/><line x1="180" y1="140" x2="214" y2="140"/><line x1="180" y1="180" x2="214" y2="180"/><line x1="180" y1="220" x2="214" y2="220"/><line x1="214" y1="20" x2="214" y2="220"/></g>
             <line class="dg-ln" x1="214" y1="70" x2="252" y2="70" marker-end="url(#mk8)"/><line class="dg-ln" x1="214" y1="170" x2="252" y2="170" marker-end="url(#mk8)"/>
             <text class="dg-s" x="234" y="124" text-anchor="middle">reads</text>
             <rect class="dg-box" x="256" y="42" width="170" height="56" rx="10"/><text class="dg-t" x="270" y="66">build_venues.py</text><text class="dg-s" x="270" y="84">venues</text>
-            <rect class="dg-box" x="256" y="142" width="170" height="56" rx="10"/><text class="dg-t" x="270" y="166">build_protocol.py</text><text class="dg-s" x="270" y="184">protocol, liquidations, FCS</text>
+            <rect class="dg-box" x="256" y="142" width="170" height="56" rx="10"/><text class="dg-t" x="270" y="166">build_protocol.py</text><text class="dg-s" x="270" y="184">protocol, market, liquidations, FCS</text>
             <line class="dg-ln" x1="426" y1="70" x2="482" y2="70" marker-end="url(#mk8)"/><line class="dg-ln" x1="426" y1="170" x2="482" y2="170" marker-end="url(#mk8)"/>
             <text class="dg-s" x="454" y="62" text-anchor="middle">writes</text><text class="dg-s" x="454" y="162" text-anchor="middle">writes</text>
             <rect x="486" y="50" width="120" height="40" rx="8" style="fill:var(--accent-wash);stroke:var(--accent)"/><text class="dg-t" x="546" y="75" text-anchor="middle">data.json</text>
@@ -709,11 +759,12 @@ redemption discount d = ((S − q/2) / (S + R))⁴</code>
       </section>
 
       <section class="m-sec" id="m-gaps" aria-labelledby="m-gaps-h">
-        <small>5.2 · Known gaps</small>
+        <small>6.2 · Known gaps</small>
         <h3 id="m-gaps-h">Some series start late or are estimated</h3>
         <ul>
           <li>Collateral market prices start on 29 Sep 2025; positions on earlier dates have no distance to liquidation.</li>
           <li>FCS DEX prices start when the pools opened, in Sept 2026.</li>
+          <li>The ZCHF price in CHF starts on 26 Dec 2024: Kraken serves USD/CHF for the last 720 days only. Daily closes are now kept, so that date will not move. Kraken ZCHF/CHF and its volume start on 8 Oct 2026; depth on 16 Dec 2026.</li>
           <li>Uniswap v4 pools have TVL only from the day this dashboard began recording them.</li>
           <li>Base and Polygon pools: TVL from the exact ZCHF side × today's ratio, marked est.</li>
           <li>DEX liquidity of collateral and the FCS cost table are build-day snapshots; they do not follow the chart range.</li>
@@ -724,9 +775,10 @@ redemption discount d = ((S − q/2) / (S + R))⁴</code>
       <p>Terms</p><a href="#m-terms" data-m="terms">Words used on every tab</a>
       <p>1 · Venues</p><a href="#m-venues" data-m="venues">What counts</a><a href="#m-apr" data-m="apr">Revenue and APR</a><a href="#m-tvl" data-m="tvl">TVL</a><a href="#m-apr-now" data-m="apr-now">APR now</a>
       <p>2 · Protocol</p><a href="#m-minting" data-m="minting">Minting</a><a href="#m-supply" data-m="supply">Supply and collateral</a><a href="#m-savings" data-m="savings">Savings and loans</a><a href="#m-booked" data-m="booked">Booked and accrued</a><a href="#m-reserve" data-m="reserve">Reserve and losses</a><a href="#m-collateral" data-m="collateral">Debt by collateral</a>
-      <p>3 · Liquidations</p><a href="#m-challenge" data-m="challenge">Challenges</a><a href="#m-distance" data-m="distance">Distance</a><a href="#m-expiry" data-m="expiry">Expiry</a>
-      <p>4 · FCS / FPS</p><a href="#m-fps-price" data-m="fps-price">FPS price</a><a href="#m-returns" data-m="returns">Returns</a><a href="#m-prepaid" data-m="prepaid">Prepaid interest</a><a href="#m-equity-moves" data-m="equity-moves">Gains and losses</a><a href="#m-fcs" data-m="fcs">FCS</a><a href="#m-fcs-dex" data-m="fcs-dex">FCS on DEXes</a>
-      <p>5 · Data</p><a href="#m-data" data-m="data">From source to page</a><a href="#m-gaps" data-m="gaps">Known gaps</a>
+      <p>3 · Market</p><a href="#m-peg" data-m="peg">Price in CHF</a><a href="#m-mvolume" data-m="mvolume">Trading volume</a><a href="#m-depth" data-m="depth">Depth</a>
+      <p>4 · Liquidations</p><a href="#m-challenge" data-m="challenge">Challenges</a><a href="#m-distance" data-m="distance">Distance</a><a href="#m-expiry" data-m="expiry">Expiry</a>
+      <p>5 · FCS / FPS</p><a href="#m-fps-price" data-m="fps-price">FPS price</a><a href="#m-returns" data-m="returns">Returns</a><a href="#m-prepaid" data-m="prepaid">Prepaid interest</a><a href="#m-equity-moves" data-m="equity-moves">Gains and losses</a><a href="#m-fcs" data-m="fcs">FCS</a><a href="#m-fcs-dex" data-m="fcs-dex">FCS on DEXes</a>
+      <p>6 · Data</p><a href="#m-data" data-m="data">From source to page</a><a href="#m-gaps" data-m="gaps">Known gaps</a>
     </nav>
    </div>
   </div>
@@ -2070,6 +2122,105 @@ function buildFcsDex() {
   }
 }
 
+// ---------- Market tab: price in CHF, trading volume, depth at 1% ----------
+const mAt = (arr, i) => { const M = P.market; return !arr || i < M.first ? null : at(arr, i - M.first); };
+const bps = x => x == null ? '–' : (x > 0 ? '+' : x < 0 ? '−' : '') + Math.abs(Math.round(x * 1e4)) + ' bps';
+const chf4 = x => x == null ? '–' : 'CHF ' + x.toFixed(4);
+const DEX_GROUPS = [['Uniswap', p => /^Uniswap/.test(p)], ['Curve', p => p === 'Curve'], ['Aerodrome', p => /^Aerodrome/.test(p)], ['Other DEX', () => true]];
+const dexGroup = v => DEX_GROUPS.find(([, f]) => f(v.proto))[0];
+function dexVolAt(i, grp) { let s = 0; for (const v of V) if (v.cat === 'dex' && (!grp || dexGroup(v) === grp)) s += n0(conv(val(v, 'vol', i), i)); return s; }
+const cexVolAt = i => zc(mAt(P.market.cexVol, i), i);
+function pegStats(a, b) {           // average distance from 1 CHF and days more than 0.5% away, on the market price
+  let s = 0, n = 0, out = 0;
+  for (let i = a; i <= b; i++) { const x = mAt(P.market.pegDex, i); if (x == null) continue; s += Math.abs(x - 1); n++; if (Math.abs(x - 1) > .005) out++; }
+  return { avg: n ? s / n : null, out, n };
+}
+const depthSum = (side, i) => { let s = 0, n = 0; for (const h of Object.values(P.market.depthHist || {})) { const x = mAt(h[side], i); if (x != null) { s += Math.abs(x); n++; } } return n ? s : null; };
+
+function buildMarket() {
+  const M = P.market; if (!M) return;
+  // ---- 1. price in CHF: market price and Kraken's ZCHF/CHF book
+  {
+    const host = $('#peg-chart'); host.innerHTML = '';
+    const series = [
+      { id: 'dex', name: 'Market price (DefiLlama × USD/CHF)', c: 'var(--s1)', arr: M.pegDex },
+      { id: 'cex', name: 'Kraken ZCHF/CHF', c: 'var(--s3)', arr: M.pegCex },
+    ];
+    const st = makeCard(host, 'peg', { aria: 'ZCHF price in Swiss francs', modes: false, steps: true });
+    const o = {
+      kind: 'lines', tight: true, first: M.first, series, title: 'ZCHF price in CHF, {unit} average',
+      get: (se, a, b) => { let s = 0, n = 0; for (let i = a; i <= b; i++) { const x = mAt(se.arr, i); if (x != null) { s += x; n++; } } return n ? s / n : null; },
+      range: (se, a, b) => { let s = 0, n = 0; for (let i = a; i <= b; i++) { const x = mAt(se.arr, i); if (x != null) { s += Math.abs(x - 1); n++; } } return n ? s / n : null; },
+      fmt: x => x == null ? '–' : x < .5 ? Math.round(x * 1e4) + ' bps avg. gap' : chf4(x), fmtY: x => x.toFixed(3),
+      overlay: [{ id: 'par', name: '1 CHF', c: 'var(--ink-muted)', dash: '4 4', width: 1.25, get: () => 1, range: () => 1, fmt: () => 'par' }],
+      tipExtra: (a, b) => {
+        let lo = null, hi = null; for (let i = a; i <= b; i++) { const x = mAt(M.pegDex, i); if (x != null) { lo = lo == null ? x : Math.min(lo, x); hi = hi == null ? x : Math.max(hi, x); } }
+        const d = o.get(series[0], a, b);
+        return `<div class="sep"></div><div class="r"><span>Gap to 1 CHF</span><b>${esc(bps(d == null ? null : d - 1))}</b></div>` + (a !== b && lo != null ? `<div class="r"><span>Daily low – high</span><b>${esc(lo.toFixed(4) + ' – ' + hi.toFixed(4))}</b></div>` : '');
+      },
+      note: 'Daily price near 00:00 UTC. Legend: average gap to 1 CHF over the range.', m: 'peg',
+    };
+    PC.peg = () => seriesChart(st, o);
+  }
+  // ---- 2. trading volume, stacked by venue type
+  {
+    const host = $('#vol-chart'); host.innerHTML = '';
+    const groups = DEX_GROUPS.map(([g]) => g).filter(g => V.some(v => v.cat === 'dex' && dexGroup(v) === g));
+    const series = groups.map((g, j) => ({ id: 'g-' + g, name: g + (g === 'Other DEX' ? '' : ' pools'), c: `var(--s${j + 1})`, f: i => dexVolAt(i, g) }))
+      .concat([{ id: 'kraken', name: 'Kraken (ZCHF/CHF and ZCHF/USD)', c: 'var(--s7)', f: cexVolAt }]);
+    const st = makeCard(host, 'mvol', { aria: 'ZCHF trading volume', steps: true });
+    const o = {
+      kind: 'bars', series, title: 'ZCHF trading volume, {unit}', relTitle: 'Trading volume, share by venue type',
+      get: (se, a, b) => { let s = 0; for (let i = a; i <= b; i++) s += n0(se.f(i)); return s; },
+      range: (se, a, b) => { let s = 0; for (let i = a; i <= b; i++) s += n0(se.f(i)); return s; }, fmt: fmtC,
+      total: { label: () => 'Traded in range', value: (rel, t) => fmtC(t) },
+      note: 'DEX volume from GeckoTerminal, Kraken from its daily candles (from Oct 2026).', m: 'mvolume',
+    };
+    PC.mvol = () => seriesChart(st, o);
+  }
+  // ---- 3. depth at 1%: today's quotes by chain, and the daily history kept since the first build
+  {
+    const host = $('#depth-card'); host.innerHTML = '';
+    const el = document.createElement('div'); el.className = 'card chart-card'; el.id = 'pc-depth';
+    const rows = M.depth || [], THR = [.0025, .005, .01];
+    // size that moves the price by thr on one chain: log-interpolated between the quoted sizes (100 ZCHF = no impact)
+    const sizeAt = (pts, thr) => {
+      let p0 = [100, 0];
+      for (const p of pts || []) { if (p[1] > thr) { const f = (thr - p0[1]) / (p[1] - p0[1] || 1); return Math.exp(Math.log(p0[0]) + f * (Math.log(p[0]) - Math.log(p0[0]))); } p0 = p; }
+      return pts && pts.length ? -p0[0] : null;                 // never reached: more than the largest size quoted
+    };
+    const sumAt = (side, thr) => { let t = 0, more = false; for (const r of rows) { const x = sizeAt(r[side + 'Pts'], thr); if (x == null) return null; if (x < 0) more = true; t += Math.abs(x); } return (more ? '> ' : '') + zfmt(t, 0) + ' ZCHF'; };
+    let h = `<thead><tr><th class="l">Price moves by</th>${THR.map(t => `<th>${esc(pct(t, 2))}</th>`).join('')}</tr></thead><tbody>`;
+    [['sell', 'Sell ZCHF for USDC'], ['buy', 'Buy ZCHF with USDC']].forEach(([k, l]) => { h += `<tr><td class="l">${esc(l)}</td>${THR.map(t => `<td>${esc(sumAt(k, t) || '–')}</td>`).join('')}</tr>`; });
+    h += '</tbody>';
+    const days = Object.values(M.depthHist || {}).length ? (() => { let n = 0; for (let i = M.first; i < P.days; i++) if (depthSum('sell', i) != null) n++; return n; })() : 0;
+    el.innerHTML = `<div class="cc-top"><div class="cc-title">Depth · quotes of ${esc(M.at.replace('T', ' ').replace('Z', ' UTC'))}</div></div>
+      <div class="scroll" style="margin-top:12px"><table class="qt">${h}</table></div><p class="cc-note" data-note></p>`;
+    host.appendChild(el);
+    setNote(el.querySelector('[data-note]'), 'Largest trade per price move, KyberSwap best routes, all chains summed, gas excluded.' + (days < 2 ? ' A daily history builds up from ' + fmtDate(P.days - 1) + '.' : ''), 'depth');
+    if (days >= 2) {
+      const st = makeCard(host, 'depth', { aria: 'Depth at 1% price impact over time', modes: false });
+      const o = {
+        kind: 'lines', series: [{ id: 'sell', name: 'Sell side, all chains', c: 'var(--s1)', side: 'sell' }, { id: 'buy', name: 'Buy side, all chains', c: 'var(--s2)', side: 'buy' }],
+        title: 'Depth at 1% price impact', get: (se, a, b) => zc(depthSum(se.side, b), b), range: (se, a, b) => zc(depthSum(se.side, b), b), fmt: fmtC,
+        note: 'Last quote of each day, summed over chains.', m: 'depth',
+      };
+      PC.depth = () => seriesChart(st, o);
+    }
+  }
+}
+function drawMKpis() {
+  const a = S.a, b = S.b, M = P.market, ps = pegStats(a, b), now = M.now;
+  let dex = 0, cex = 0; for (let i = a; i <= b; i++) { dex += dexVolAt(i); cex += n0(cexVolAt(i)); }
+  const d1 = M.depth ? M.depth.reduce((t, r) => t + Math.abs(n0(r.sell)), 0) : null, b1 = M.depth ? M.depth.reduce((t, r) => t + Math.abs(n0(r.buy)), 0) : null;
+  const box = (label, v, d, cls = '') => `<div class="kpi"><div class="k">${esc(label)}</div><div class="v ${cls}">${esc(v)}</div><div class="d">${esc(d)}</div></div>`;
+  $('#mkpis').innerHTML =
+    box('ZCHF price now', now ? chf4(now.dex) : '–', now ? bps(now.dex - 1) + ' from 1 CHF · 100 ZCHF sold on Ethereum' : 'no live quote') +
+    box('Average gap to 1 CHF', ps.avg == null ? '–' : Math.round(ps.avg * 1e4) + ' bps', ps.n ? ps.out + ' of ' + ps.n + ' days more than 0.5% away, in range' : 'no price in range') +
+    box('Traded in range', fmtC(dex + cex), 'DEX ' + fmtC(dex) + ' · Kraken ' + fmtC(cex)) +
+    box('Sellable at 1% impact', d1 == null ? '–' : zfmt(d1, 0) + ' ZCHF', b1 == null ? '' : 'buy side ' + zfmt(b1, 0) + ' ZCHF · today, all chains');
+}
+
 // ---------- KPIs of the Liquidations and FCS / FPS tabs ----------
 function kpiHTML(label, now, then, fmtV, note, a) {
   let d = '';
@@ -2120,17 +2271,17 @@ function drawPKpis() {
     k('Reserve', res(b) * fc(b), res(a) * fc(a), fmtC, 'equity ' + fmtC(zc(at(P.reserve.equity, b), b))) +
     k('FPS price', at(P.fps.price, b), at(P.fps.price, a), x => x == null ? '–' : zfmt(x, 2) + ' ZCHF');
 }
-const curTab = () => ['venues', 'protocol', 'liq', 'fcs', 'method'].find(t => !$('#tab-' + t).hidden) || 'venues';
+const curTab = () => ['venues', 'protocol', 'market', 'liq', 'fcs', 'method'].find(t => !$('#tab-' + t).hidden) || 'venues';
 function renderProtocol() {
   if (!P) return;
   const t = curTab();
-  if (t === 'protocol') drawPKpis(); else if (t === 'liq') { drawLKpis(); drawLiq(); } else if (t === 'fcs') drawFKpis();
+  if (t === 'protocol') drawPKpis(); else if (t === 'market') { if (P.market) drawMKpis(); } else if (t === 'liq') { drawLKpis(); drawLiq(); } else if (t === 'fcs') drawFKpis();
   for (const id in PC) PC[id]();                 // charts of hidden tabs have no width and return at once
 }
 function initProtocol(data) {
   P = data;
   document.querySelectorAll('[data-pwait]').forEach(x => x.hidden = true); document.querySelectorAll('[data-pbody]').forEach(x => x.hidden = false);
-  buildZchfCharts(); buildRiskCharts(); buildPL(); buildFcsDex(); bindLiq();
+  buildZchfCharts(); buildMarket(); buildRiskCharts(); buildPL(); buildFcsDex(); bindLiq();
   // Methodology 2.1: current base rate of new loans and the day it took that value
   const mb = document.querySelector('[data-mv="base"]'), last = P.days - 1, br = at(P.loans.base, last);
   if (mb && br != null) { const d = sinceDay(P.loans.base, last); mb.textContent = pct(br, 2) + (d != null ? ' since ' + fmtDate(d) : ' today'); }
@@ -2140,12 +2291,13 @@ function initProtocol(data) {
 const TAB_TEXT = {
   venues: ['ZCHF venues', null],
   protocol: ['Frankencoin protocol', 'Daily since launch on 28 Oct 2023, all chains summed.'],
+  market: ['ZCHF market', 'Price against the Swiss franc, trading volume, and how much can be traded before the price moves.'],
   liq: ['Liquidations', 'Open positions at the end of the chart range, and every challenge since launch on 28 Oct 2023.'],
   fcs: ['FPS and FCS', 'FPS and FCS value, FCS DEX prices vs the contract, cost of buying FCS.'],
   method: ['Methodology', 'How each figure is computed, and from which data.'],
 };
-const TAB_HASH = { venues: 'venues', protocol: 'protocol', liq: 'liquidations', fcs: 'fcs', method: 'methodology' };
-const TAB_NAME = { venues: 'Venues', protocol: 'Protocol', liq: 'Liquidations', fcs: 'FCS / FPS' };
+const TAB_HASH = { venues: 'venues', protocol: 'protocol', market: 'market', liq: 'liquidations', fcs: 'fcs', method: 'methodology' };
+const TAB_NAME = { venues: 'Venues', protocol: 'Protocol', market: 'Market', liq: 'Liquidations', fcs: 'FCS / FPS' };
 const mSec = h => /^#m-[a-z0-9-]+$/.test(h) && document.getElementById(h.slice(1)) ? h.slice(1) : null;   // a Methodology section id
 const tabOfHash = h => mSec(h) ? 'method' : Object.keys(TAB_HASH).find(t => '#' + TAB_HASH[t] === h) || null;
 let venueLede = '', tabNow = null, backTo = null;

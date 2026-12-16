@@ -233,6 +233,7 @@
 "tvl": 124543
 }
 },
+<<<<<<< HEAD
 "2026-12-15": {
 "uni3-usdt": {
 "tvl": 1608424.7721
@@ -313,12 +314,30 @@
 },
 "uni2-xauh": {
 "tvl": 272742.7703
+=======
+"2026-12-16": {
+"uni3-usdt": {
+"tvl": 1013221.6147
+},
+"curve-crvusd": {
+"tvl": 518812.0258
+},
+"uni3-weth": {
+"tvl": 132652.9166
+},
+"uni2-xauh": {
+"tvl": 269916.8628
+>>>>>>> cf71a2a (Add Market tab: ZCHF price in CHF, trading volume, depth at 1%)
 },
 "uni3-fcs": {
 "tvl": 334094.2641
 },
 "uni4-fcs": {
+<<<<<<< HEAD
 "tvl": 281047.5716
+=======
+"tvl": 278049.7088
+>>>>>>> cf71a2a (Add Market tab: ZCHF price in CHF, trading volume, depth at 1%)
 },
 "uni4-xan": {
 "tvl": 25343.9783
@@ -333,6 +352,7 @@
 "tvl": 2.0728871840800235e-14
 },
 "op-uni3-usdc05": {
+<<<<<<< HEAD
 "tvl": 1387934.1601
 },
 "op-uni3-usdc01": {
@@ -346,6 +366,21 @@
 },
 "morpho-d6c52f9f": {
 "tvl": 1.1527463444859852e-18
+=======
+"tvl": 1373305.3442
+},
+"op-uni3-usdc01": {
+"tvl": 212360.7512
+},
+"base-aero-usdc": {
+"tvl": 1363276.7559
+},
+"morpho-f93f7e4f": {
+"tvl": 1.165157698192316e-15
+},
+"morpho-d6c52f9f": {
+"tvl": 1.152480413642251e-18
+>>>>>>> cf71a2a (Add Market tab: ZCHF price in CHF, trading volume, depth at 1%)
 },
 "morpho-8acaca54": {
 "tvl": 0
@@ -360,6 +395,7 @@
 "tvl": 1.152480413642251e-18
 },
 "llamalend-svzchf": {
+<<<<<<< HEAD
 "tvl": 363487.75306791265
 },
 "convex-crvusd": {
@@ -367,6 +403,15 @@
 },
 "stakedao-crvusd": {
 "tvl": 124415
+=======
+"tvl": 362910.0344195269
+},
+"convex-crvusd": {
+"tvl": 136186
+},
+"stakedao-crvusd": {
+"tvl": 124327
+>>>>>>> cf71a2a (Add Market tab: ZCHF price in CHF, trading volume, depth at 1%)
 }
 }
 }

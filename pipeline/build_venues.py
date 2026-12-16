@@ -213,7 +213,7 @@ def llama_price_series(coin):
             break
         pts += [(di(x['timestamp']), x['price']) for x in p]
         last = p[-1]['timestamp']
-        if di(last) >= N - 1 or len(p) < 450:
+        if di(last) >= N - 2:      # pages can hold fewer points than the span when the source has gaps
             break
         start = last + 86400
     s = ffill(from_points(pts))

@@ -12,6 +12,7 @@ Sources (public, no key):
 import collections
 import datetime as dt
 import json
+import math
 import os
 import sys
 
@@ -615,6 +616,142 @@ fcs_info = api('/fcs/info')
 fcs_disc = api('/fcs/discount')
 log('  quotes', [(q['amt'], round(q['amt'] / q['dex'], 1) if q.get('dex') else None, round(q['amt'] / q['contract'], 1) if q.get('contract') else None) for q in QUOTES])
 
+# ================================================================ ZCHF market: price in CHF, CEX volume, depth at 1% price impact
+log('market ...')
+MKT_FILE = os.path.join(ROOT, 'pipeline', 'market_history.json')   # Kraken keeps 720 days and depth has no history: kept here
+try:
+    with open(MKT_FILE, encoding='utf-8') as f:
+        MH = json.load(f)
+except FileNotFoundError:
+    MH = {}
+for k in ('usdchf', 'zchfchf', 'zchfusd', 'depth'):
+    MH.setdefault(k, {})
+
+
+def kraken_daily(pair, key):
+    """daily bars of a Kraken pair, merged into MH[key] as {day: [close, volume]}; the day is the bar's start (UTC)"""
+    try:
+        r = fetch('https://api.kraken.com/0/public/OHLC?pair=%s&interval=1440' % pair, gap=1.0,
+                  ok=lambda r: isinstance(r, dict) and not r.get('error') and r.get('result'))
+        rows = next(v for k, v in r['result'].items() if k != 'last')
+        for row in rows:
+            i = di(row[0])
+            if 0 <= i < N:
+                MH[key][DAYS[i]] = [float(row[4]), round(float(row[6]), 2)]
+    except Exception as ex:
+        log('  kraken failed', pair, str(ex)[:120])
+
+
+kraken_daily('USDCHF', 'usdchf')
+kraken_daily('ZCHFCHF', 'zchfchf')
+kraken_daily('ZCHFUSD', 'zchfusd')
+
+# ZCHF in USD: DefiLlama's daily price (taken a few minutes before 00:00 UTC, so it lines up with Kraken's daily close)
+PEG_SRC = 'DefiLlama'
+DEXUSD = blank()
+coin = 'ethereum:' + A['zchf']
+start = int(dt.datetime(2023, 10, 28, tzinfo=dt.timezone.utc).timestamp())
+while True:
+    try:
+        r = fetch(f'https://coins.llama.fi/chart/{coin}?start={start}&span=500&period=1d', gap=0.3)
+    except Exception as ex:
+        log('  llama price failed', str(ex)[:120])
+        break
+    pts = (r.get('coins', {}).get(coin) or {}).get('prices', [])
+    for x in pts:
+        if clip(di(x['timestamp'])):
+            DEXUSD[di(x['timestamp'])] = x['price']
+    if not pts or di(pts[-1]['timestamp']) >= N - 2:
+        break
+    start = pts[-1]['timestamp'] + 86400
+
+FX = ffill([MH['usdchf'][d][0] if d in MH['usdchf'] else None for d in DAYS])
+PEG_DEX = [None if DEXUSD[i] is None or FX[i] is None else DEXUSD[i] * FX[i] for i in range(N)]
+PEG_CEX = [MH['zchfchf'][d][0] if d in MH['zchfchf'] and MH['zchfchf'][d][1] > 0 else None for d in DAYS]
+CEX_VOL = [(MH['zchfchf'].get(d, [0, 0])[1] + MH['zchfusd'].get(d, [0, 0])[1]) if (d in MH['zchfchf'] or d in MH['zchfusd']) else None for d in DAYS]
+peg_first = next((i for i in range(N) if PEG_DEX[i] is not None or PEG_CEX[i] is not None), N - 1)
+dv = [abs(x - 1) for x in PEG_DEX if x is not None]
+log(f'  peg from {DAYS[peg_first]}: {len(dv)} DEX days, median |dev| {sorted(dv)[len(dv) // 2] * 1e4:.0f} bps' if dv else '  no peg data')
+
+# depth: the largest trade that moves the price by at most 1%, from KyberSwap routes, on each chain with ZCHF/USDC pools
+ZCHF_L2 = '0xd4dd9e2f021bb459d5a5f6c24c12fe09c5d45553'
+DEPTH_CHAINS = [('Ethereum', 'ethereum', A['zchf'], '0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48'),
+                ('Base', 'base', ZCHF_L2, '0x833589fcd6edb6e08f4c7c32d4f71b54bda02913'),
+                ('Optimism', 'optimism', ZCHF_L2, '0x0b2c639c533813f4aa9d7837caf62653d097ff85')]
+SIZES = [100, 10000, 25000, 50000, 100000, 200000, 400000, 800000, 1600000, 3200000]   # ZCHF; the first one is the reference price
+
+
+def kyber_out(chain, tin, tout, wei):
+    r = fetch('https://aggregator-api.kyberswap.com/%s/api/v1/routes?tokenIn=%s&tokenOut=%s&amountIn=%d' % (chain, tin, tout, wei), gap=1.2, tries=2,
+              ok=lambda r: isinstance(r, dict) and ((r.get('data') or {}).get('routeSummary') or {}).get('amountOut'))
+    return int(r['data']['routeSummary']['amountOut'])
+
+
+def depth_side(chain, z, usdc, side):
+    """[(size in ZCHF, impact)] until the impact passes 1%, and the size at 1% (log-interpolated)"""
+    pts, ref = [], None
+    for s in SIZES:
+        try:
+            if side == 'sell':                                   # ZCHF -> USDC: USDC received per ZCHF
+                rate = kyber_out(chain, z, usdc, s * 10 ** 18) / 1e6 / s
+            else:                                                # USDC -> ZCHF: ZCHF received per USDC, for s ZCHF worth of USDC
+                usd_in = s * (ref_usd or 1.15)
+                rate = kyber_out(chain, usdc, z, int(usd_in * 1e6)) / 1e18 / usd_in
+        except Exception as ex:
+            log('  kyber failed', chain, side, s, str(ex)[:100])
+            return pts, None
+        if ref is None:
+            ref = rate
+            continue
+        imp = 1 - rate / ref
+        pts.append((s, round(imp, 5)))
+        if imp > 0.01:
+            break
+    at1 = None
+    below = [p for p in pts if p[1] <= 0.01]
+    above = [p for p in pts if p[1] > 0.01]
+    if above:
+        (s0, i0), (s1, i1) = (below[-1] if below else (SIZES[0], 0.0)), above[0]
+        f = (0.01 - i0) / (i1 - i0) if i1 > i0 else 0
+        at1 = round(math.exp(math.log(s0) + f * (math.log(s1) - math.log(s0))))
+    elif pts:
+        at1 = -SIZES[-1]                                         # more than the largest size tried
+    return pts, at1
+
+
+DEPTH = []
+for name, chain, z, usdc in DEPTH_CHAINS:
+    try:
+        ref_usd = kyber_out(chain, z, usdc, 100 * 10 ** 18) / 1e6 / 100
+    except Exception:
+        ref_usd = None
+    row = dict(chain=name)
+    for side in ('sell', 'buy'):
+        pts, at1 = depth_side(chain, z, usdc, side)
+        row[side], row[side + 'Pts'] = at1, pts
+    DEPTH.append(row)
+    log(f'  depth {name}: sell {row["sell"]}, buy {row["buy"]} ZCHF at 1%')
+depth_ok = [r for r in DEPTH if r['sell'] is not None and r['buy'] is not None]
+if depth_ok:
+    MH['depth'][DAYS[N - 1]] = {r['chain']: [r['sell'], r['buy']] for r in depth_ok}
+with open(MKT_FILE, 'w', encoding='utf-8') as f:
+    json.dump(MH, f, separators=(',', ':'), sort_keys=True)
+DEPTH_H = {}
+for d, rows in MH['depth'].items():
+    if d in DAYS:
+        for ch, (s, b) in rows.items():
+            DEPTH_H.setdefault(ch, dict(sell=blank(), buy=blank()))
+            DEPTH_H[ch]['sell'][DAYS.index(d)], DEPTH_H[ch]['buy'][DAYS.index(d)] = s, b
+# live price: 100 ZCHF sold on Ethereum, at Kraken's last USD/CHF
+PEG_NOW = None
+try:
+    t = fetch('https://api.kraken.com/0/public/Ticker?pair=USDCHF', gap=1.0, ok=lambda r: isinstance(r, dict) and r.get('result'))
+    fx_now = float(next(iter(t['result'].values()))['c'][0])
+    PEG_NOW = dict(dex=round(kyber_out('ethereum', A['zchf'], DEPTH_CHAINS[0][3], 100 * 10 ** 18) / 1e6 / 100 * fx_now, 5), fx=fx_now)
+    log(f'  ZCHF now {PEG_NOW["dex"]:.4f} CHF (USD/CHF {fx_now})')
+except Exception as ex:
+    log('  live peg failed', str(ex)[:120])
+
 # ================================================================ write
 SV_OTHER =[sum(s[i] for k, s in SAV.items() if k != 'svzchf') for i in range(N)]
 # total deposited in savings = the official daily log figure; direct savings = that total minus svZCHF
@@ -643,6 +780,11 @@ data = dict(
     positions=dict(pos=POS, coll={a: s for a, s in coll_addr.items()}, prices=CPRICE, liq=CLIQ),
     fcsdex=dict(pools=DEXP, quotes=QUOTES, at=dt.datetime.now(dt.timezone.utc).strftime('%Y-%m-%dT%H:%MZ'),
                 ask=fcs_info['token']['ask'], bid=fcs_info['token']['bid'], discount=fcs_disc.get('discount'), invFee=r_inv),
+    market=dict(first=peg_first, pegSrc=PEG_SRC, pegDex=[None if x is None else round(x, 5) for x in PEG_DEX[peg_first:]],
+                pegCex=[None if x is None else round(x, 5) for x in PEG_CEX[peg_first:]],
+                cexVol=[None if x is None else round(x) for x in CEX_VOL[peg_first:]],
+                depth=DEPTH, depthHist={ch: {k: v[peg_first:] for k, v in h.items()} for ch, h in DEPTH_H.items()},
+                now=PEG_NOW, at=dt.datetime.now(dt.timezone.utc).strftime('%Y-%m-%dT%H:%MZ')),
 )
 with open(OUT, 'w', encoding='utf-8') as f:
     json.dump(data, f, separators=(',', ':'))

@@ -45,6 +45,7 @@ jobs:
           path: |
             pipeline/cache
             pipeline/blockscout_history.json
+            pipeline/market_history.json
           key: fc-cache-${{ github.run_id }}
           restore-keys: fc-cache-
 
@@ -62,6 +63,7 @@ jobs:
           path: |
             pipeline/cache
             pipeline/blockscout_history.json
+            pipeline/market_history.json
           key: fc-cache-${{ github.run_id }}
 
       - uses: actions/configure-pages@v5
@@ -70,7 +72,8 @@ jobs:
           path: dashboard
 
       # Commit once a day, not every hour, so the repo does not grow by the hour:
-      # snapshots.json (daily TVL of venues with no backfill, kept nowhere else) when a new day appears,
+      # snapshots.json (daily TVL of venues with no backfill, kept nowhere else) and market_history.json (daily depth,
+      # Kraken closes) when a new day appears,
       # the two data files and the Blockscout checkpoints when the last committed data is more than 23 h old.
       # (Between those commits, the Actions cache carries the checkpoints from run to run.)
       - name: Commit snapshots and daily data
@@ -79,6 +82,8 @@ jobs:
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           keys() { python -I -c "import json,sys;print(sorted(json.load(sys.stdin)))"; }
           if [ "$(git show HEAD:pipeline/snapshots.json | keys)" != "$(keys < pipeline/snapshots.json)" ]; then git add pipeline/snapshots.json; fi
+          dkeys() { python -I -c "import json,sys;print(sorted(json.load(sys.stdin).get('depth', {})))"; }
+          if [ "$(git show HEAD:pipeline/market_history.json 2>/dev/null | dkeys)" != "$(dkeys < pipeline/market_history.json)" ]; then git add pipeline/market_history.json; fi
           last=$(git log -1 --format=%ct -- dashboard/protocol.json)
           if [ $(( $(date +%s) - ${last:-0} )) -gt 82800 ]; then git add dashboard/data.json dashboard/protocol.json pipeline/blockscout_history.json; fi
           if git diff --cached --quiet; then echo 'nothing to commit'; exit 0; fi
