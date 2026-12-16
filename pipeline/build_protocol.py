@@ -298,8 +298,8 @@ for k in SAV:
 
 # ================================================================ reserve: equity + minter reserve by collateral
 log('minting updates ...')
-mu1 = ponder_all('mintingHubV1MintingUpdateV1s', 'position created collateral collateralSymbol collateralDecimals minted reserveContribution price size feePaid feeTimeframe', order='created')
-mu2 = ponder_all('mintingHubV2MintingUpdateV2s', 'position created collateral collateralSymbol collateralDecimals minted reserveContribution price size feePaid feeTimeframe', order='created')
+mu1 = ponder_all('mintingHubV1MintingUpdateV1s', 'position created collateral collateralSymbol collateralDecimals minted reserveContribution price size feePaid feeTimeframe annualInterestPPM', order='created')
+mu2 = ponder_all('mintingHubV2MintingUpdateV2s', 'position created collateral collateralSymbol collateralDecimals minted reserveContribution price size feePaid feeTimeframe annualInterestPPM', order='created')
 pos_res = {}
 res_d = collections.defaultdict(lambda: blank(0.0))
 for u in sorted(mu1 + mu2, key=lambda u: int(u['created'])):
@@ -330,7 +330,7 @@ if rest:
 
 # ================================================================ challenges
 log('challenges ...')
-pos_fields = 'position owner collateral collateralSymbol collateralDecimals price minimumCollateral reserveContribution start cooldown expiration challengePeriod created original minted collateralBalance'
+pos_fields = 'position owner collateral collateralSymbol collateralDecimals price minimumCollateral reserveContribution start cooldown expiration challengePeriod created original minted collateralBalance denied closed limitForClones'
 pos1 = {p['position']: p for p in ponder_all('mintingHubV1PositionV1s', pos_fields + ' annualInterestPPM', order='created')}
 pos2 = {p['position']: p for p in ponder_all('mintingHubV2PositionV2s', pos_fields + ' riskPremiumPPM', order='created')}
 ch_fields = 'position number txHash challenger start created duration size liqPrice bids filledSize acquiredCollateral status'
@@ -489,20 +489,49 @@ for u in sorted(mu1 + mu2, key=lambda u: int(u['created'])):
     if not clip(i):
         continue
     dec = int(u['collateralDecimals']) if u.get('collateralDecimals') is not None else 18
-    upd[u['position']][i] = [rnd(e18(u['minted']), 2), float('%.6g' % (int(u['price']) / 10 ** (36 - dec))), float('%.8g' % (int(u['size']) / 10 ** dec))]
+    ppm = u.get('annualInterestPPM')
+    upd[u['position']][i] = [rnd(e18(u['minted']), 2), float('%.6g' % (int(u['price']) / 10 ** (36 - dec))), float('%.8g' % (int(u['size']) / 10 ** dec)),
+                             round(ppm / 1e6, 6) if ppm is not None else None]     # [minted, liqPrice, size, annual rate]
 POS = []
 coll_addr = {}
 for a, days_ in upd.items():
-    if not any(v[0] for v in days_.values()):
-        continue                                                 # never borrowed
     ver, p = POS_META.get(a, ('V2', {}))
+    if not any(v[0] for v in days_.values()) and (p.get('denied') or not any(v[2] for v in days_.values())):
+        continue                                                 # never borrowed and held no collateral (or was denied)
     u0 = next(u for u in (mu1 + mu2) if u['position'] == a)
     addr = (p.get('collateral') or u0['collateral']).lower()
     sym = p.get('collateralSymbol') or u0['collateralSymbol']
     coll_addr[addr] = sym
     POS.append(dict(a=a, h=ver, c=addr, exp=int(p['expiration']) if p.get('expiration') else None,
                     u=[[i] + v for i, v in sorted(days_.items())]))
-log(f'  {len(POS)} positions that borrowed, {len(coll_addr)} collaterals; debt today {sum(p["u"][-1][1] for p in POS):,.0f}')
+log(f'  {len(POS)} positions with debt or collateral, {len(coll_addr)} collaterals; debt today {sum(p["u"][-1][1] for p in POS):,.0f}')
+
+# borrow capacity by collateral: the minting limit of every position family (an original and its clones share one limit),
+# counted from the end of the original's cooldown to its expiry. V2 keeps the family limit on the original (limitForClones);
+# V1 splits it between the original and each clone, so the family limit is the sum. Denied originals never count. A closed
+# original still counts: its clones can mint up to the family limit until expiry.
+CAP = collections.defaultdict(lambda: blank(0.0))
+fam = collections.defaultdict(float)
+for a, p in pos1.items():
+    fam[('V1', p.get('original') or a)] += e18(p.get('limitForClones') or 0)
+for a, p in pos2.items():
+    if (p.get('original') or a) == a:
+        fam[('V2', a)] = e18(p.get('limitForClones') or 0)
+for (ver, o), lim in fam.items():
+    p = (pos1 if ver == 'V1' else pos2).get(o)
+    if not p or p.get('denied') or lim <= 0:
+        continue
+    i0, i1 = max(0, di(int(p['start']))), min(N, di(int(p['expiration'])))
+    addr = p['collateral'].lower()
+    for i in range(i0, i1):
+        CAP[addr][i] += lim
+CAP_OUT = {}
+for addr, s in CAP.items():
+    if addr not in coll_addr or not max(s):
+        continue
+    f = next(i for i in range(N) if s[i])
+    CAP_OUT[addr] = dict(first=f, v=[rnd(x) for x in s[f:]])
+log('  capacity today', {coll_addr[a]: round(CAP[a][N - 1]) for a in CAP_OUT})
 
 # collateral market prices, CHF, daily (Frankencoin API history; the last day from its live list)
 plist = {x['address'].lower(): x for x in api('/prices/list') if isinstance(x, dict) and x.get('address')}
@@ -668,6 +697,9 @@ while True:
 FX = ffill([MH['usdchf'][d][0] if d in MH['usdchf'] else None for d in DAYS])
 PEG_DEX = [None if DEXUSD[i] is None or FX[i] is None else DEXUSD[i] * FX[i] for i in range(N)]
 PEG_CEX = [MH['zchfchf'][d][0] if d in MH['zchfchf'] and MH['zchfchf'][d][1] > 0 else None for d in DAYS]
+USD_CEX = [MH['zchfusd'][d][0] if d in MH['zchfusd'] and MH['zchfusd'][d][1] > 0 else None for d in DAYS]
+VOL_CHF = [MH['zchfchf'][d][1] if d in MH['zchfchf'] else None for d in DAYS]
+VOL_USD = [MH['zchfusd'][d][1] if d in MH['zchfusd'] else None for d in DAYS]
 CEX_VOL = [(MH['zchfchf'].get(d, [0, 0])[1] + MH['zchfusd'].get(d, [0, 0])[1]) if (d in MH['zchfchf'] or d in MH['zchfusd']) else None for d in DAYS]
 peg_first = next((i for i in range(N) if PEG_DEX[i] is not None or PEG_CEX[i] is not None), N - 1)
 dv = [abs(x - 1) for x in PEG_DEX if x is not None]
@@ -777,12 +809,16 @@ data = dict(
     loans=dict(debt=[rnd(x) for x in DEBT], rate=[round(x, 6) if x is not None else None for x in LRATE],
                income=[rnd(x, 2) for x in INC_ACC], costSv=[rnd(x, 2) for x in COST_SV], costDirect=[rnd(x, 2) for x in COST_DIR],
                srate=[round(x, 6) if x is not None else None for x in SRATE], base=BRATE),
-    positions=dict(pos=POS, coll={a: s for a, s in coll_addr.items()}, prices=CPRICE, liq=CLIQ),
+    positions=dict(pos=POS, coll={a: s for a, s in coll_addr.items()}, prices=CPRICE, liq=CLIQ, cap=CAP_OUT),
     fcsdex=dict(pools=DEXP, quotes=QUOTES, at=dt.datetime.now(dt.timezone.utc).strftime('%Y-%m-%dT%H:%MZ'),
                 ask=fcs_info['token']['ask'], bid=fcs_info['token']['bid'], discount=fcs_disc.get('discount'), invFee=r_inv),
     market=dict(first=peg_first, pegSrc=PEG_SRC, pegDex=[None if x is None else round(x, 5) for x in PEG_DEX[peg_first:]],
                 pegCex=[None if x is None else round(x, 5) for x in PEG_CEX[peg_first:]],
                 cexVol=[None if x is None else round(x) for x in CEX_VOL[peg_first:]],
+                usdDex=[None if x is None else round(x, 5) for x in DEXUSD[peg_first:]],
+                usdCex=[None if x is None else round(x, 5) for x in USD_CEX[peg_first:]],
+                volChf=[None if x is None else round(x) for x in VOL_CHF[peg_first:]],
+                volUsd=[None if x is None else round(x) for x in VOL_USD[peg_first:]],
                 depth=DEPTH, depthHist={ch: {k: v[peg_first:] for k, v in h.items()} for ch, h in DEPTH_H.items()},
                 now=PEG_NOW, at=dt.datetime.now(dt.timezone.utc).strftime('%Y-%m-%dT%H:%MZ')),
 )

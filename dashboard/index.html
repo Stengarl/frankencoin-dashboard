@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Frankencoin Dashboard</title>
-<meta name="claude:search" content="A dashboard of the Frankencoin (ZCHF) stablecoin: the DEX pools, lending markets and vaults holding it, the protocol's supply, savings, loans, interest and reserve, open debt at risk and every liquidation, and FPS and FCS returns and prices. Pick a chart range, switch CHF or USD, and tick venues in sortable tables. Looks like an analytics terminal with stacked charts above dense tables, plus a Methodology tab whose diagrams explain how each figure is computed. Also called a stablecoin analytics or DeFi protocol dashboard.">
+<meta name="claude:search" content="A dashboard of the Frankencoin (ZCHF) stablecoin: its price in CHF and USD, supply, borrow rates by collateral and svZCHF savings rate, a collateral markets table with deposits, borrows, capacity and expiry, the DEX pools, exchanges, lending markets and vaults holding it, the equity's gains and losses as a flow diagram, interest and reserve, open debt at risk and every liquidation, and FPS and FCS returns and prices. Pick a chart range, switch CHF or USD, and tick venues in sortable tables. Looks like an analytics terminal with stacked charts above dense tables, plus a Methodology tab whose diagrams explain how each figure is computed. Also called a stablecoin analytics or DeFi protocol dashboard.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@600;700&family=Red+Hat+Text:wght@400;500;600&display=swap" rel="stylesheet">
@@ -304,6 +304,41 @@ tfoot td{font-weight:600;border-top:1px solid var(--border-strong);border-bottom
 .m-back{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:30;height:40px;padding:0 16px;border-radius:999px;border:1px solid var(--border-strong);background:var(--surface);box-shadow:var(--shadow);cursor:pointer;font-weight:600;font-size:13.5px;white-space:nowrap}
 .m-back:hover{color:var(--accent);border-color:var(--accent)}
 
+/* venue groups */
+.catgrp{display:flex;flex-direction:column;gap:4px}
+.catgrp>.lbl{font-size:11.5px;font-weight:700;letter-spacing:.04em;color:var(--ink-muted);padding-left:4px}
+/* collateral markets table */
+#tbl-dex th,#tbl-dex td{padding-left:7px;padding-right:7px}
+.mk td.nm b{font-weight:600}
+.mk td small{display:block;color:var(--ink-muted);font-size:11.5px;font-weight:400}
+.mk .ubar{height:4px;width:96px;margin:4px 0 0 auto;background:var(--surface-2);border-radius:2px}
+.mk .ubar i{display:block;height:100%;border-radius:2px;background:var(--s4)}
+.mk tbody tr.row td.nm:first-child{padding-left:12px}
+.mk tfoot td{cursor:default}
+.mk td.det .chart-card{margin:12px;border-color:var(--border-strong)}
+/* equity economics flow */
+.econ-wrap{overflow-x:auto;margin-top:12px}
+.econ{position:relative;height:580px;min-width:860px;border-radius:12px;background-color:var(--surface);background-image:radial-gradient(var(--baseline) 1px,transparent 1.2px);background-size:18px 18px;border:1px dashed var(--border)}
+.econ>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.econ .fl{fill:none;stroke-dasharray:5 5;stroke-linecap:round;animation:econ-dash 1.1s linear infinite}
+.econ .fl.zero{stroke:var(--baseline)!important;stroke-dasharray:2 5;animation:none}
+@keyframes econ-dash{to{stroke-dashoffset:-20}}
+.econ .nd{position:absolute;transform:translate(-50%,-50%);display:flex;align-items:center;gap:11px;width:230px;padding:10px 12px;background:var(--surface);border:1px solid var(--border-strong);border-radius:10px;box-shadow:0 2px 6px rgba(23,22,15,.06)}
+.econ .nd.off{opacity:.4}
+.econ .nd .ic{width:38px;height:38px;border-radius:8px;display:flex;align-items:center;justify-content:center;flex:none;background:color-mix(in srgb,var(--c) 15%,var(--surface));color:var(--c)}
+.econ .nd .ic svg{width:19px;height:19px}
+.econ .nd b{display:block;font-weight:600;font-size:13.5px;line-height:1.25}
+.econ .nd span{display:block;font-size:12px;color:var(--ink-muted);line-height:1.3}
+.econ .nd.ctr{width:280px;border-color:var(--c)}
+.econ .nd.ctr .net{font-weight:600;color:var(--ink)}
+.econ .pl{position:absolute;transform:translate(-50%,-50%);padding:4px 9px;border-radius:6px;background:var(--surface-2);border:1px solid var(--border);font-size:12px;font-weight:600;white-space:nowrap;text-align:center;line-height:1.3;cursor:help}
+.econ .pl small{display:block;font-weight:500;color:var(--ink-2);font-size:11.5px}
+.econ .pl.zero{opacity:.5}
+.econ .dot{position:absolute;width:7px;height:7px;border-radius:50%;background:var(--ink-muted);transform:translate(-50%,-50%)}
+.econ-lg{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:12.5px;color:var(--ink-2);margin-top:10px}
+.econ-lg i{display:inline-block;width:18px;height:0;border-top:2.5px dashed var(--c);vertical-align:middle;margin-right:6px}
+@media (prefers-reduced-motion:reduce){.econ .fl{animation:none}}
+
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -311,13 +346,13 @@ tfoot td{font-weight:600;border-top:1px solid var(--border-strong);border-bottom
 <div class="wrap">
   <header class="head">
     <div>
-      <h1 id="h1">ZCHF venues</h1>
-      <p class="sub" id="lede">DEX pools, lending markets and vaults holding Frankencoin. Daily since 28 Oct 2023.</p>
+      <h1 id="h1">Frankencoin overview</h1>
+      <p class="sub" id="lede">Price, supply and rates of ZCHF. Daily since launch on 28 Oct 2023, all chains summed.</p>
     </div>
     <div class="tabs" role="tablist" aria-label="Dashboard view">
-      <button role="tab" id="tb-venues" data-tab="venues" aria-selected="true" aria-controls="tab-venues">Venues</button>
-      <button role="tab" id="tb-protocol" data-tab="protocol" aria-selected="false" aria-controls="tab-protocol">Protocol</button>
-      <button role="tab" id="tb-market" data-tab="market" aria-selected="false" aria-controls="tab-market">Market</button>
+      <button role="tab" id="tb-overview" data-tab="overview" aria-selected="true" aria-controls="tab-overview">Overview</button>
+      <button role="tab" id="tb-markets" data-tab="markets" aria-selected="false" aria-controls="tab-markets">Markets</button>
+      <button role="tab" id="tb-venues" data-tab="venues" aria-selected="false" aria-controls="tab-venues">Venues</button>
       <button role="tab" id="tb-liq" data-tab="liq" aria-selected="false" aria-controls="tab-liq">Liquidations</button>
       <button role="tab" id="tb-fcs" data-tab="fcs" aria-selected="false" aria-controls="tab-fcs">FCS / FPS</button>
       <button role="tab" id="tb-method" data-tab="method" aria-selected="false" aria-controls="tab-method">Methodology</button>
@@ -333,29 +368,45 @@ tfoot td{font-weight:600;border-top:1px solid var(--border-strong);border-bottom
     <div class="seg" id="ccy" aria-label="Currency"><button data-c="CHF" aria-pressed="true">CHF</button><button data-c="USD">USD</button></div>
     <span class="asof" id="asof"></span>
   </div>
-  <div id="tab-venues" role="tabpanel" aria-labelledby="tb-venues">
-    <div class="kpis" id="kpis"></div>
-    <div id="sections"><p class="loading" id="loading">Loading venue history…</p></div>
-  </div>
-  <div id="tab-protocol" role="tabpanel" aria-labelledby="tb-protocol" hidden>
-    <div class="kpis" id="pkpis"></div>
+  <div id="tab-overview" role="tabpanel" aria-labelledby="tb-overview">
+    <div class="kpis" id="okpis"></div>
     <p class="loading" data-pwait>Loading protocol history…</p>
     <div data-pbody hidden>
-      <section id="sec-zchf">
-        <div class="sec-head"><h2>ZCHF</h2></div>
-        <div id="zchf-charts"></div>
-        <p class="cc-note">Sources: <a href="https://api.frankencoin.com" target="_blank" rel="noopener">Frankencoin API</a> and <a href="https://ponder.frankencoin.com" target="_blank" rel="noopener">Ponder indexer</a> (supply, savings, positions, equity log), <a href="https://defillama.com/protocol/frankencoin" target="_blank" rel="noopener">DefiLlama</a> (collateral history), <a href="https://www.geckoterminal.com" target="_blank" rel="noopener">GeckoTerminal</a> (DEX pools).</p>
+      <section id="sec-price">
+        <div class="sec-head"><h2>Price</h2><p>What one ZCHF traded for, in Swiss francs and in dollars.</p></div>
+        <div class="pair" id="price-charts"></div>
       </section>
+      <section id="sec-zchf">
+        <div class="sec-head"><h2>Supply</h2><p>ZCHF in circulation on all chains, and the collateral locked behind it.</p></div>
+        <div id="supply-chart"></div>
+      </section>
+      <section id="sec-rates">
+        <div class="sec-head"><h2>Rates</h2><p>What borrowers pay, by collateral, and what svZCHF holders earn.</p></div>
+        <div id="rate-charts"></div>
+      </section>
+      <p class="cc-note">Sources: <a href="https://api.frankencoin.com" target="_blank" rel="noopener">Frankencoin API</a> and <a href="https://ponder.frankencoin.com" target="_blank" rel="noopener">Ponder indexer</a> (supply, savings, positions), <a href="https://defillama.com/protocol/frankencoin" target="_blank" rel="noopener">DefiLlama</a> (collateral history, ZCHF in USD), <a href="https://www.kraken.com" target="_blank" rel="noopener">Kraken</a> (USD/CHF, ZCHF/CHF, ZCHF/USD).</p>
     </div>
   </div>
-  <div id="tab-market" role="tabpanel" aria-labelledby="tb-market" hidden>
-    <div class="kpis" id="mkpis"></div>
-    <p class="loading" data-pwait>Loading market data…</p>
+  <div id="tab-markets" role="tabpanel" aria-labelledby="tb-markets" hidden>
+    <div class="kpis" id="mkkpis"></div>
+    <p class="loading" data-pwait>Loading positions…</p>
     <div data-pbody hidden>
-      <section id="sec-peg">
-        <div class="sec-head"><h2>Price against the Swiss franc</h2><p>What one ZCHF traded for, in CHF.</p></div>
-        <div id="peg-chart"></div>
+      <section id="sec-mkt">
+        <div class="sec-head"><h2>Collateral markets</h2><p id="mkt-sub"></p></div>
+        <p class="cc-note" style="margin:-4px 0 12px">Click a collateral for its history. Amounts at the end of the chart range. <a class="mlink" href="#m-markets" data-m="markets">How it's measured</a></p>
+        <div class="card tablecard"><div class="scroll"><table class="liq mk" id="tbl-mkt"></table></div></div>
       </section>
+      <section id="sec-dbc">
+        <div class="sec-head"><h2>Debt by collateral vs equity</h2><p>Open debt per collateral against the equity that covers losses.</p></div>
+        <div id="dbc-host"></div>
+      </section>
+      <p class="cc-note">Sources: <a href="https://ponder.frankencoin.com" target="_blank" rel="noopener">Ponder indexer</a> (positions, limits, rates), <a href="https://api.frankencoin.com" target="_blank" rel="noopener">Frankencoin API</a> (collateral prices), <a href="https://www.geckoterminal.com" target="_blank" rel="noopener">GeckoTerminal</a> (DEX pools of each collateral).</p>
+    </div>
+  </div>
+  <div id="tab-venues" role="tabpanel" aria-labelledby="tb-venues" hidden>
+    <div class="kpis" id="kpis"></div>
+    <div id="sections"><p class="loading" id="loading">Loading venue history…</p></div>
+    <div id="trade-extra" data-pbody hidden>
       <section id="sec-volume">
         <div class="sec-head"><h2>Trading volume</h2><p>ZCHF traded on DEX pools, all chains, and on Kraken.</p></div>
         <div id="vol-chart"></div>
@@ -364,7 +415,7 @@ tfoot td{font-weight:600;border-top:1px solid var(--border-strong);border-bottom
         <div class="sec-head"><h2>Depth</h2><p>How much ZCHF can be sold or bought before the price moves by 1%.</p></div>
         <div id="depth-card"></div>
       </section>
-      <p class="cc-note">Sources: <a href="https://defillama.com" target="_blank" rel="noopener">DefiLlama</a> (ZCHF in USD), <a href="https://www.kraken.com" target="_blank" rel="noopener">Kraken</a> (USD/CHF, ZCHF/CHF and ZCHF/USD), <a href="https://www.geckoterminal.com" target="_blank" rel="noopener">GeckoTerminal</a> (DEX volume), <a href="https://kyberswap.com" target="_blank" rel="noopener">KyberSwap</a> (depth quotes).</p>
+      <p class="cc-note">Sources: <a href="https://www.geckoterminal.com" target="_blank" rel="noopener">GeckoTerminal</a> (DEX volume), <a href="https://www.kraken.com" target="_blank" rel="noopener">Kraken</a> (exchange volume), <a href="https://kyberswap.com" target="_blank" rel="noopener">KyberSwap</a> (depth quotes).</p>
     </div>
   </div>
   <div id="tab-liq" role="tabpanel" aria-labelledby="tb-liq" hidden>
@@ -386,9 +437,21 @@ tfoot td{font-weight:600;border-top:1px solid var(--border-strong);border-bottom
     <div class="kpis" id="fkpis"></div>
     <p class="loading" data-pwait>Loading FPS and FCS history…</p>
     <div data-pbody hidden>
+      <section id="sec-econ">
+        <div class="sec-head"><h2>Where the equity's money comes from and goes</h2><p>Every gain and loss of the Equity contract over the chart range, by source.</p></div>
+        <div id="econ"></div>
+      </section>
       <section id="sec-fps">
         <div class="sec-head"><h2>Frankencoin Pool Share (FPS)</h2><p>Every inflow and outflow of the Equity contract, which backs FPS. FPS price = 3 × equity / supply.</p></div>
         <div id="fps-chart"></div>
+      </section>
+      <section id="sec-interest">
+        <div class="sec-head"><h2>Loan interest vs savings interest</h2><p>What borrowers pay against what savers receive. The difference stays with the equity.</p></div>
+        <div id="margin-chart"></div>
+      </section>
+      <section id="sec-reserve">
+        <div class="sec-head"><h2>Reserve</h2><p>The ZCHF held by the Equity contract: the equity of FPS holders and the minter reserves of open loans.</p></div>
+        <div id="reserve-chart"></div>
       </section>
       <section id="sec-fcs">
         <div class="sec-head"><h2>Frankencoin Shares (FCS)</h2><p>FCS wraps FPS 1:1 on mainnet. FCS assets = equity × FCS supply / FPS supply.</p></div>
@@ -417,48 +480,10 @@ tfoot td{font-weight:600;border-top:1px solid var(--border-strong);border-bottom
       </section>
 
       <!-- Part 1 -->
-      <header class="m-band"><div><h2><small>Part 1</small>Venues</h2><p>DEX pools, lending markets and vaults that hold ZCHF, with their size, revenue and yield.</p></div><button type="button" data-goto="venues">Open Venues</button></header>
-
-      <section class="m-sec" id="m-venues" aria-labelledby="m-venues-h">
-        <small>1.1 · What counts</small>
-        <h3 id="m-venues-h">A venue is a pool, market or vault where ZCHF sits</h3>
-        <p>DEX pools with ZCHF on one side, money markets that lend ZCHF or take it as collateral, and vaults that hold ZCHF or ZCHF LP tokens. The list of DEX pools, vaults and lending venues is kept by hand; Morpho markets and the Frankencoin savings modules are found automatically.</p>
-        <p>A venue whose money already sits in another listed venue is left out, or flagged in the table, so that nothing is counted twice. Convex and StakeDAO stake Curve LP tokens: their TVL is part of the Curve pool's TVL. Frankencoin itself appears as a lending market, since the protocol lends ZCHF against collateral. The counts on the DEX / Lending / Vaults switch are venues active in the chart range.</p>
-      </section>
-
-      <section class="m-sec" id="m-apr" aria-labelledby="m-apr-h">
-        <small>1.2 · Revenue and APR</small>
-        <h3 id="m-apr-h">APR is the revenue of each interval over its average TVL, annualised</h3>
-        <p>For each bar of the chart (a day, a week or a month), revenue is summed and divided by the average TVL over the same days, then multiplied by 365 / days. What counts as revenue depends on the venue type.</p>
-        <div class="scroll"><table class="m-tbl stack">
-          <thead><tr><th>Type</th><th>Revenue</th><th>Divided by</th><th>Source</th></tr></thead>
-          <tbody>
-            <tr><td>DEX pool</td><td>LP fees + incentives</td><td>TVL</td><td>Daily volume × fee tier (GeckoTerminal). Curve pools: growth of the pool's virtual price × TVL. Incentives: DefiLlama reward APY, Merkl campaigns, CRV at minimum boost.</td></tr>
-            <tr><td>Lending market</td><td>Interest paid to lenders + lender incentives</td><td>ZCHF supplied (borrowed, where no supply figure exists)</td><td>Morpho API, Curve lending API. Frankencoin: interest run-rate of open positions (Ponder).</td></tr>
-            <tr><td>Vault</td><td>Depositor revenue + incentives</td><td>TVL</td><td>Savings modules: balance × savings rate. Morpho vaults: net APY × TVL. Others: DefiLlama.</td></tr>
-          </tbody></table></div>
-        <p>Curve is the exception for LP fees. Its two-token pools spend part of their fees rebalancing, so volume × fee overstates what LPs keep (about seven times on the crvUSD/ZCHF pool). The growth of the virtual price is what LPs actually earn, and it is the base APR that curve.finance shows. Borrow APR is the market's borrow rate, weighted by debt.</p>
-      </section>
-
-      <section class="m-sec" id="m-tvl" aria-labelledby="m-tvl-h">
-        <small>1.3 · TVL</small>
-        <h3 id="m-tvl-h">TVL is rebuilt from token balances where the chain allows it</h3>
-        <p>On Ethereum, a pool's TVL is rebuilt day by day from its balances: the ZCHF side from the Ponder indexer, which holds every ZCHF balance on every chain, the other token from Blockscout transfers, both priced daily. Where DefiLlama tracks a pool, its series is used and its gaps are filled from the ZCHF side.</p>
-        <p>On Base and Polygon only the ZCHF side is exact. The other side is today's ratio of total to ZCHF applied to every past day, and the table marks the venue <b>est.</b> Uniswap v4 keeps every pool in one contract, so those pools have a history only from the day this dashboard started recording them.</p>
-        <p>Lending markets follow each protocol's own convention. Morpho: TVL = ZCHF supplied, collateral not counted. Curve lending: supplied − borrowed + collateral. Frankencoin: market value of the collateral in its positions.</p>
-      </section>
-
-      <section class="m-sec" id="m-apr-now" aria-labelledby="m-apr-now-h">
-        <small>1.4 · APR now</small>
-        <h3 id="m-apr-now-h">"APR now" is today's rate and ignores the chart range</h3>
-        <p>The column copies what each venue's own site shows at build time: LP fees over the last 24 hours plus current incentives. Curve pools show their base APR plus CRV at minimum boost. A large gap between this column and the range APR means the venue changed recently.</p>
-      </section>
-
-      <!-- Part 2 -->
-      <header class="m-band"><div><h2><small>Part 2</small>Protocol</h2><p>Supply, savings, loans, interest and the reserve. All chains summed.</p></div><button type="button" data-goto="protocol">Open Protocol</button></header>
+      <header class="m-band"><div><h2><small>Part 1</small>Overview</h2><p>Price, supply, borrow rates and the svZCHF savings rate. All chains summed.</p></div><button type="button" data-goto="overview">Open Overview</button></header>
 
       <section class="m-sec" id="m-minting" aria-labelledby="m-minting-h">
-        <small>2.1 · Minting</small>
+        <small>1.1 · Minting</small>
         <h3 id="m-minting-h">A loan pays its interest and its reserve on the day it is minted</h3>
         <p>A borrower locks collateral in a position and mints ZCHF against it, up to collateral × the liquidation price they chose. No oracle checks that price: challenges do (4.1). The borrower owes the full amount minted but receives less, because two slices are taken at once.</p>
         <figure class="m-fig">
@@ -484,104 +509,123 @@ tfoot td{font-weight:600;border-top:1px solid var(--border-strong);border-bottom
         <code class="m-f">interest = minted × (base rate + risk premium) × days to expiry / 365</code>
         <p>In Minting Hub V2 the base rate is the leadrate of the SavingsV2 module, <span data-mv="base">read from the chain</span>. The risk premium is fixed per position. Repaying returns the minter reserve to the borrower, but not the interest, even if the loan closes early.</p>
       </section>
-
       <section class="m-sec" id="m-supply" aria-labelledby="m-supply-h">
-        <small>2.2 · Supply and collateral</small>
+        <small>1.2 · Supply and collateral</small>
         <h3 id="m-supply-h">Supply is summed over every chain; collateral is valued at market</h3>
         <p>ZCHF supply is the Frankencoin API's daily figure summed over all chains. Bridging over CCIP burns on one chain and mints on the other, so the sum counts each coin once. Supply also includes ZCHF minted by stablecoin bridges such as CHFAU, which is backed by the bridged token rather than by positions.</p>
         <p>The areas are the market value of the collateral locked in minting positions, by token, from DefiLlama's Frankencoin adapter. The last day comes from the live Frankencoin API. The share view gives each token's part of the collateral value at the end of each interval.</p>
       </section>
-
-      <section class="m-sec" id="m-savings" aria-labelledby="m-savings-h">
-        <small>2.3 · Savings and loans</small>
-        <h3 id="m-savings-h">One chart for both sides: what savers hold and what borrowers owe</h3>
-        <p><b>Blue</b> is the ZCHF in the savings modules on all chains: deposits plus interest already collected, from the Frankencoin daily log. svZCHF is the ERC-4626 vault on the mainnet module; direct savings are everything else. <b>Gold</b> is the debt of open minting positions, Minting Hubs V1 and V2, from Ponder.</p>
-        <p>The dashed lines use the right axis. The savings rate is weighted by balance across modules. The average loan rate is annual interest / debt, as the Frankencoin indexer computes it. The base rate of new loans (2.1) is hidden by default; click it in the legend. In the legend, amounts are end-of-range values and rates are averages over the range.</p>
-      </section>
-
-      <section class="m-sec" id="m-booked" aria-labelledby="m-booked-h">
-        <small>2.4 · Booked and accrued interest</small>
-        <h3 id="m-booked-h">Booked interest lands in one block at mint; accrued interest builds day by day</h3>
-        <p>The interest card has two bases. <b>Booked</b> is what the Equity contract records: borrowers pay a loan's interest on the day they mint, for its whole term, so booked revenue jumps with each new loan. Savings interest is booked when savers collect it. Booked revenue also includes other minting revenue. <b>Accrued</b> is borrowed × average loan rate / 365 against savings × savings rate / 365, every day, whatever the cash does.</p>
-        <figure class="m-fig">
-          <svg viewBox="0 0 760 300" role="img" aria-label="One loan seen three ways. Booked: all 8,000 ZCHF of interest on day one. Spread over the term: 333 a month, then the unearned 4,000 when the loan is repaid after 12 months. Accrued: 333 a month while the debt is open, nothing after repayment.">
-            <line class="dg-dash" x1="440" y1="16" x2="440" y2="272"/><text class="dg-s" x="446" y="16">repaid</text>
-            <line class="dg-dash" x1="732" y1="16" x2="732" y2="272"/><text class="dg-s" x="726" y="16" text-anchor="end">expiry</text>
-            <text class="dg-t" x="0" y="64">Booked</text><text class="dg-s" x="0" y="81">Frankencoin's figure</text>
-            <line class="bl" x1="160" y1="90" x2="744" y2="90"/>
-            <rect x="160" y="24" width="14" height="66" rx="2" style="fill:var(--s4)"/><text class="dg-s" x="182" y="38">8,000 on day one</text>
-            <text class="dg-t" x="0" y="154">Spread over the term</text><text class="dg-s" x="0" y="171">second row of returns (5.3)</text>
-            <line class="bl" x1="160" y1="180" x2="744" y2="180"/>
-            <g style="fill:var(--s4)"><rect x="160" y="177" width="14" height="3"/><rect x="183.3" y="177" width="14" height="3"/><rect x="206.7" y="177" width="14" height="3"/><rect x="230" y="177" width="14" height="3"/><rect x="253.3" y="177" width="14" height="3"/><rect x="276.7" y="177" width="14" height="3"/><rect x="300" y="177" width="14" height="3"/><rect x="323.3" y="177" width="14" height="3"/><rect x="346.7" y="177" width="14" height="3"/><rect x="370" y="177" width="14" height="3"/><rect x="393.3" y="177" width="14" height="3"/><rect x="416.7" y="177" width="14" height="3"/><rect x="433" y="147" width="14" height="33" rx="2"/></g>
-            <text class="dg-s" x="160" y="168">333 a month</text><text class="dg-s" x="455" y="160">4,000 not yet earned,</text><text class="dg-s" x="455" y="175">counted at close</text>
-            <text class="dg-t" x="0" y="244">Accrued</text><text class="dg-s" x="0" y="261">interest card (2.4)</text>
-            <line class="bl" x1="160" y1="270" x2="744" y2="270"/>
-            <g style="fill:var(--s4)"><rect x="160" y="267" width="14" height="3"/><rect x="183.3" y="267" width="14" height="3"/><rect x="206.7" y="267" width="14" height="3"/><rect x="230" y="267" width="14" height="3"/><rect x="253.3" y="267" width="14" height="3"/><rect x="276.7" y="267" width="14" height="3"/><rect x="300" y="267" width="14" height="3"/><rect x="323.3" y="267" width="14" height="3"/><rect x="346.7" y="267" width="14" height="3"/><rect x="370" y="267" width="14" height="3"/><rect x="393.3" y="267" width="14" height="3"/><rect x="416.7" y="267" width="14" height="3"/></g>
-            <text class="dg-s" x="160" y="258">333 a month while the debt is open</text><text class="dg-s" x="455" y="263">nothing: the debt is gone</text>
-            <text class="dg-s" x="160" y="290">month 0</text><text class="dg-s" x="440" y="290" text-anchor="middle">12</text><text class="dg-s" x="732" y="290" text-anchor="middle">24</text>
-          </svg>
-          <figcaption>One loan of 100,000 ZCHF for 24 months at 4%, repaid after 12 months. The borrower pays 8,000 ZCHF of interest at mint and gets none of it back.</figcaption>
-        </figure>
-        <p>Over a year or more the bases get close; over a month they can differ several times over, which is why the card warns on short ranges. The "Interest split" bar shows how much of what borrowers paid went to savers and how much stayed with the equity. Break-even savings = borrowed × loan rate / savings rate: the savings balance at which loan interest exactly pays the savers.</p>
-      </section>
-
-      <section class="m-sec" id="m-reserve" aria-labelledby="m-reserve-h">
-        <small>2.5 · Reserve and losses</small>
-        <h3 id="m-reserve-h">A loss hits the position's own reserve first, then the equity</h3>
-        <p>The reserve is all the ZCHF held by the Equity contract. The minter reserves are the per-loan deposits (minted × reserve contribution), grouped by collateral in the chart and rebuilt from every minting update; the rebuild matches the live figure. Equity is the rest and belongs to FPS holders. When an auction sells collateral for less than the debt, the shortfall is covered in this order:</p>
-        <figure class="m-fig">
-          <svg viewBox="0 0 760 92" role="img" aria-label="A shortfall is covered first by the position's own minter reserve, then by the equity, then by all other minter reserves pro rata.">
-            <defs><marker id="mk3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
-            <rect class="dg-box" x="0" y="18" width="154" height="56" rx="10"/><text class="dg-t" x="77" y="43" text-anchor="middle">Shortfall</text><text class="dg-s" x="77" y="61" text-anchor="middle">debt − auction proceeds</text>
-            <line class="dg-ln" x1="156" y1="46" x2="198" y2="46" marker-end="url(#mk3)"/>
-            <rect class="dg-box" x="202" y="18" width="154" height="56" rx="10"/><text class="dg-t" x="279" y="43" text-anchor="middle">1 · Own reserve</text><text class="dg-s" x="279" y="61" text-anchor="middle">the position's deposit</text>
-            <line class="dg-ln" x1="358" y1="46" x2="400" y2="46" marker-end="url(#mk3)"/><text class="dg-s" x="379" y="36" text-anchor="middle">rest</text>
-            <rect x="404" y="18" width="154" height="56" rx="10" style="fill:color-mix(in srgb,var(--s1) 16%,var(--surface));stroke:var(--s1)"/><text class="dg-t" x="481" y="43" text-anchor="middle">2 · Equity</text><text class="dg-s" x="481" y="61" text-anchor="middle">FPS holders</text>
-            <line class="dg-ln" x1="560" y1="46" x2="602" y2="46" marker-end="url(#mk3)"/><text class="dg-s" x="581" y="36" text-anchor="middle">rest</text>
-            <rect class="dg-box" x="606" y="18" width="154" height="56" rx="10"/><text class="dg-t" x="683" y="43" text-anchor="middle">3 · Other reserves</text><text class="dg-s" x="683" y="61" text-anchor="middle">all minters, pro rata</text>
-          </svg>
-          <figcaption>Order in which an auction shortfall is absorbed.</figcaption>
-        </figure>
-        <p>Since the FPS price is 3 × equity / supply, each ZCHF of loss that reaches the equity takes 3 ZCHF off the FPS market cap.</p>
-      </section>
-
-      <section class="m-sec" id="m-collateral" aria-labelledby="m-collateral-h">
-        <small>2.6 · Debt by collateral</small>
-        <h3 id="m-collateral-h">Debt against collateral that has no DEX market is flagged</h3>
-        <p>The table lists the open debt per collateral at the end of the range, against the equity: the buffer once a position's own reserve is used up. Coll. / debt is the collateral at the Frankencoin API market price, divided by the debt.</p>
-        <p>DEX pools is the size of every Ethereum pool holding the token today, both sides, from GeckoTerminal. Centralised exchanges are not counted, and the figure does not follow the chart range. <b>No DEX market</b>: pools add up to less than $10k. <b>Thin</b>: pools smaller than the debt. An auction for that collateral may find no buyer at a fair price.</p>
-      </section>
-
-      <!-- Part 3 -->
-      <header class="m-band"><div><h2><small>Part 3</small>Market</h2><p>The price of ZCHF in Swiss francs, how much of it trades, and how much can change hands before the price moves.</p></div><button type="button" data-goto="market">Open Market</button></header>
-
       <section class="m-sec" id="m-peg" aria-labelledby="m-peg-h">
-        <small>3.1 · Price in CHF</small>
+        <small>1.3 · Price in CHF and USD</small>
         <h3 id="m-peg-h">The CHF price is the dollar price of ZCHF times the dollar's price in francs</h3>
         <p>On-chain, ZCHF trades against USDC, USDT and crvUSD, not against francs. So the market price is DefiLlama's daily ZCHF price in USD, taken a few minutes before midnight UTC, times Kraken's USD/CHF close at midnight UTC. Both are read at the same moment, so a move of the dollar against the franc does not show up as a move of ZCHF.</p>
         <p>Kraken has listed ZCHF/CHF since 8 Oct 2026. Its daily close is the second line, on days with at least one trade. It needs no exchange rate, but the book is thin and one small trade can set the close.</p>
         <p>The gap to 1 CHF is in basis points: 100 bps = 1%. The legend and the KPI give the average of the daily gap, sign ignored, over the chart range, and count the days more than 0.5% away. Weekly and monthly points are averages of the daily prices, so they hide single bad days; the tooltip gives the lowest and highest daily price of the interval.</p>
         <p>What the gap also contains: USDT or USDC trading a little off $1, and the difference between DefiLlama's price and the pools'. Since Dec 2024 the median gap is about 20 bps. A daily price shows nothing of what happened within the day.</p>
+        <p>The dollar chart shows DefiLlama's ZCHF price in USD as it is, Kraken's ZCHF/USD close from 8 Oct 2026, and, dashed, the price of one franc in dollars (DefiLlama's ZCHF price divided by the CHF price above, which is Kraken's USD/CHF close). On days before 26 Dec 2024 only DefiLlama's price is drawn. A ZCHF on peg sits on the dashed line, so the gap between the two is the same gap as on the franc chart. The dollar legend gives the last price in the range.</p>
         <p><b>ZCHF price now</b> is a live quote at build time: 100 ZCHF sold for USDC on Ethereum through KyberSwap, times Kraken's last USD/CHF trade.</p>
+      </section>
+      <section class="m-sec" id="m-rates" aria-labelledby="m-rates-h">
+        <small>1.4 · Borrow rates by collateral</small>
+        <h3 id="m-rates-h">Each loan pays the rate fixed at its last mint, weighted by its debt</h3>
+        <p>Every minting update in Ponder carries the loan's annual rate: in Minting Hub V2 the base rate of that moment plus the position's risk premium, in V1 the rate written into the position. A loan keeps that rate until it is minted again, so a loan taken before a change of the base rate keeps its old rate until it is rolled.</p>
+        <p>For each collateral and each day, the chart weights the rate of every open loan by its debt. Weekly and monthly points weight each day by its debt too. The collaterals with the seven largest debts today get a line. The black line is the average over all loans from Frankencoin's own aggregates (annual interest / debt); the base rate of new loans (1.1) is hidden by default. The tooltip lists each collateral's debt at the end of the interval.</p>
+      </section>
+
+      <section class="m-sec" id="m-savings" aria-labelledby="m-savings-h">
+        <small>1.5 · svZCHF savings rate</small>
+        <h3 id="m-savings-h">svZCHF earns the leadrate of the mainnet savings module</h3>
+        <p>svZCHF is the ERC-4626 vault on the mainnet savings module. Its rate is that module's leadrate, set by governance and read from every rate change in Ponder. The dashed line, hidden by default, is the rate of all savings modules on all chains, weighted by balance. In the legend, rates are averages over the range.</p>
+        <p>The areas are the ZCHF in the savings modules on all chains, deposits plus interest already collected, from the Frankencoin daily log. svZCHF is drawn apart; direct savings are everything else. The tooltip compares the svZCHF rate with the average loan rate (1.4): when savers earn more than borrowers pay, the difference comes out of the equity (5.6).</p>
+      </section>
+
+      <!-- Part 2 -->
+      <header class="m-band"><div><h2><small>Part 2</small>Markets</h2><p>Each collateral the Minting Hubs accept, and the debt against it.</p></div><button type="button" data-goto="markets">Open Markets</button></header>
+
+      <section class="m-sec" id="m-markets" aria-labelledby="m-markets-h">
+        <small>2.1 · Collateral markets</small>
+        <h3 id="m-markets-h">A collateral market is every position that locks the same token</h3>
+        <p>Positions are grouped by their collateral token. For each token, on the last day of the chart range:</p>
+        <div class="scroll"><table class="m-tbl">
+          <thead><tr><th>Column</th><th>How it is computed</th></tr></thead>
+          <tbody>
+            <tr><td>User deposits</td><td>Collateral held by each position after its last minting update, times the Frankencoin API's CHF price of the token that day. Before 29 Sep 2025, when those prices start, DefiLlama's value of the token is used where it has one.</td></tr>
+            <tr><td>Active borrows</td><td>ZCHF minted and not repaid, summed over open positions (Ponder minting updates).</td></tr>
+            <tr><td>Borrow capacity</td><td>The minting limits of the position families that can still mint, counted from the end of the original position's cooldown to its expiry. An original and its clones share one limit, and clones can mint up to it even after the original is closed. Denied positions never count.</td></tr>
+            <tr><td>Borrow APR</td><td>Debt-weighted rate of the open loans (1.4). It is paid at mint for the whole term and does not compound, hence APR rather than APY.</td></tr>
+            <tr><td>Expiry</td><td>Next expiry among positions that still owe ZCHF, with the number of later dates under it. "Expired" means debt still open past its expiry.</td></tr>
+          </tbody></table></div>
+        <p>The bar under the capacity is borrows / capacity. Borrows can go past capacity when a family expires with loans still open, since expired families no longer count. Deposits are summed from positions, so the total can differ a little from the collateral chart of the Overview, which comes from DefiLlama. Clicking a row draws the same figures over time, with the borrow APR on the right axis.</p>
+      </section>
+
+      <section class="m-sec" id="m-collateral" aria-labelledby="m-collateral-h">
+        <small>2.2 · Debt by collateral</small>
+        <h3 id="m-collateral-h">Debt against collateral that has no DEX market is flagged</h3>
+        <p>On the Markets tab, under the collateral table. The table lists the open debt per collateral at the end of the range, against the equity: the buffer once a position's own reserve is used up. Coll. / debt is the collateral at the Frankencoin API market price, divided by the debt.</p>
+        <p>DEX pools is the size of every Ethereum pool holding the token today, both sides, from GeckoTerminal. Centralised exchanges are not counted, and the figure does not follow the chart range. <b>No DEX market</b>: pools add up to less than $10k. <b>Thin</b>: pools smaller than the debt. An auction for that collateral may find no buyer at a fair price.</p>
+      </section>
+      <!-- Part 3 -->
+      <header class="m-band"><div><h2><small>Part 3</small>Venues</h2><p>DEX pools, exchanges, lending markets and vaults that hold ZCHF, with their size, revenue and yield.</p></div><button type="button" data-goto="venues">Open Venues</button></header>
+
+      <section class="m-sec" id="m-venues" aria-labelledby="m-venues-h">
+        <small>3.1 · What counts</small>
+        <h3 id="m-venues-h">A venue is a pool, market or vault where ZCHF sits</h3>
+        <p>DEX pools with ZCHF on one side, money markets that lend ZCHF or take it as collateral, and vaults that hold ZCHF or ZCHF LP tokens. The list of DEX pools, vaults and lending venues is kept by hand; Morpho markets and the Frankencoin savings modules are found automatically.</p>
+        <p>A venue whose money already sits in another listed venue is left out, or flagged in the table, so that nothing is counted twice. Convex and StakeDAO stake Curve LP tokens: their TVL is part of the Curve pool's TVL. Frankencoin itself appears as a lending market, since the protocol lends ZCHF against collateral. The venue types come in two groups: trading (DEX pools and exchanges) and lending (lending markets and vaults). The counts on each button are venues active in the chart range.</p>
+      </section>
+      <section class="m-sec" id="m-apr" aria-labelledby="m-apr-h">
+        <small>3.2 · Revenue and APR</small>
+        <h3 id="m-apr-h">APR is the revenue of each interval over its average TVL, annualised</h3>
+        <p>For each bar of the chart (a day, a week or a month), revenue is summed and divided by the average TVL over the same days, then multiplied by 365 / days. What counts as revenue depends on the venue type.</p>
+        <div class="scroll"><table class="m-tbl stack">
+          <thead><tr><th>Type</th><th>Revenue</th><th>Divided by</th><th>Source</th></tr></thead>
+          <tbody>
+            <tr><td>DEX pool</td><td>LP fees + incentives</td><td>TVL</td><td>Daily volume × fee tier (GeckoTerminal). Curve pools: growth of the pool's virtual price × TVL. Incentives: DefiLlama reward APY, Merkl campaigns, CRV at minimum boost.</td></tr>
+            <tr><td>Lending market</td><td>Interest paid to lenders + lender incentives</td><td>ZCHF supplied (borrowed, where no supply figure exists)</td><td>Morpho API, Curve lending API. Frankencoin: interest run-rate of open positions (Ponder).</td></tr>
+            <tr><td>Vault</td><td>Depositor revenue + incentives</td><td>TVL</td><td>Savings modules: balance × savings rate. Morpho vaults: net APY × TVL. Others: DefiLlama.</td></tr>
+          </tbody></table></div>
+        <p>Curve is the exception for LP fees. Its two-token pools spend part of their fees rebalancing, so volume × fee overstates what LPs keep (about seven times on the crvUSD/ZCHF pool). The growth of the virtual price is what LPs actually earn, and it is the base APR that curve.finance shows. Borrow APR is the market's borrow rate, weighted by debt.</p>
+      </section>
+      <section class="m-sec" id="m-tvl" aria-labelledby="m-tvl-h">
+        <small>3.3 · TVL</small>
+        <h3 id="m-tvl-h">TVL is rebuilt from token balances where the chain allows it</h3>
+        <p>On Ethereum, a pool's TVL is rebuilt day by day from its balances: the ZCHF side from the Ponder indexer, which holds every ZCHF balance on every chain, the other token from Blockscout transfers, both priced daily. Where DefiLlama tracks a pool, its series is used and its gaps are filled from the ZCHF side.</p>
+        <p>On Base and Polygon only the ZCHF side is exact. The other side is today's ratio of total to ZCHF applied to every past day, and the table marks the venue <b>est.</b> Uniswap v4 keeps every pool in one contract, so those pools have a history only from the day this dashboard started recording them.</p>
+        <p>Lending markets follow each protocol's own convention. Morpho: TVL = ZCHF supplied, collateral not counted. Curve lending: supplied − borrowed + collateral. Frankencoin: market value of the collateral in its positions.</p>
+      </section>
+      <section class="m-sec" id="m-apr-now" aria-labelledby="m-apr-now-h">
+        <small>3.4 · APR now</small>
+        <h3 id="m-apr-now-h">"APR now" is today's rate and ignores the chart range</h3>
+        <p>The column copies what each venue's own site shows at build time: LP fees over the last 24 hours plus current incentives. Curve pools show their base APR plus CRV at minimum boost. A large gap between this column and the range APR means the venue changed recently.</p>
+      </section>
+      <section class="m-sec" id="m-views" aria-labelledby="m-views-h">
+        <small>3.5 · Views and ZCHF balance</small>
+        <h3 id="m-views-h">Each chart can show venues one by one, by platform, or as a total</h3>
+        <p>The chart above each venue list shows the ticked venues one by one, grouped by platform (Uniswap v3 and v4 both count as Uniswap), or as one total. Rates are recomputed for each group from its summed revenue and TVL, never averaged across venues. The share view gives each line's part of the ticked total.</p>
+        <p><b>ZCHF balance</b> is the ZCHF a DEX pool holds, from the Ponder indexer's balance of the pool address, valued in the chosen currency. Uniswap v4 keeps every pool in one contract, so the ZCHF of one v4 pool cannot be read and the column stays empty for them.</p>
+      </section>
+
+      <section class="m-sec" id="m-exchanges" aria-labelledby="m-exchanges-h">
+        <small>3.6 · Exchanges</small>
+        <h3 id="m-exchanges-h">Kraken lists two ZCHF markets</h3>
+        <p>Kraken has listed ZCHF/CHF and ZCHF/USD since 8 Oct 2026. The Exchanges list shows the daily volume of each pair from Kraken's daily candles, in ZCHF, converted like every other amount. Order book depth on exchanges is not measured. Other exchanges are added when they list ZCHF.</p>
       </section>
 
       <section class="m-sec" id="m-mvolume" aria-labelledby="m-mvolume-h">
-        <small>3.2 · Trading volume</small>
+        <small>3.7 · Trading volume</small>
         <h3 id="m-mvolume-h">Each pool and each Kraken market counts the ZCHF trades it executed</h3>
-        <p>DEX volume is the daily USD volume of every pool on the Venues tab, from GeckoTerminal, all chains summed and grouped by protocol. It includes pools that pair ZCHF with FCS, WETH or gold. Stabull pools are not indexed by GeckoTerminal and are missing.</p>
+        <p>The volume chart sits under the DEX pools and Exchanges lists of the Venues tab and always counts every venue, whatever is ticked. DEX volume is the daily USD volume of every pool on the Venues tab, from GeckoTerminal, all chains summed and grouped by protocol. It includes pools that pair ZCHF with FCS, WETH or gold. Stabull pools are not indexed by GeckoTerminal and are missing.</p>
         <p>Kraken volume is the daily volume of ZCHF/CHF and ZCHF/USD, in ZCHF, from 8 Oct 2026. Other centralised exchanges are not counted.</p>
         <p>An aggregator that splits one order over three pools adds its part to each pool, so the order counts once. An order that passes through two ZCHF pools in a row (USDC to ZCHF to crvUSD, say) counts in both.</p>
       </section>
-
       <section class="m-sec" id="m-depth" aria-labelledby="m-depth-h">
-        <small>3.3 · Depth</small>
+        <small>3.8 · Depth</small>
         <h3 id="m-depth-h">Depth is the largest trade that moves the price by a given amount</h3>
         <p>At each build the script asks KyberSwap for its best route between ZCHF and USDC on Ethereum, Base and Optimism, the three chains with ZCHF/USDC pools, for growing sizes: 100, 10k, 25k, 50k, 100k, 200k, 400k, 800k, 1.6M and 3.2M ZCHF. The price impact of a size is 1 − its average price / the price of 100 ZCHF. It stops at the first size past 1%.</p>
         <p>The size at 0.25%, 0.5% or 1% is read between the two quoted sizes around it, on a log scale, then summed over the three chains. The buy side is the same with USDC going in, sized at the 100 ZCHF price.</p>
         <p>The sum is not one market: a seller who wants all of it has to split the order across chains. Routes use every DEX KyberSwap knows on a chain, so liquidity against crvUSD or WETH counts when the route goes through it. Kraken's book and gas are not included.</p>
         <p>Depth has no public history. The script keeps the last quote of each day from 16 Dec 2026, and the chart appears once there are two days.</p>
       </section>
-
       <!-- Part 4 -->
       <header class="m-band"><div><h2><small>Part 4</small>Liquidations</h2><p>Open debt by distance to liquidation and by expiry, and every challenge since launch.</p></div><button type="button" data-goto="liq">Open Liquidations</button></header>
 
@@ -608,7 +652,7 @@ tfoot td{font-weight:600;border-top:1px solid var(--border-strong);border-bottom
           </svg>
           <figcaption>Price at which bidders can buy, over the life of a challenge.</figcaption>
         </figure>
-        <p>In phase 2 the challenger gets their own collateral back plus 2% of the proceeds. If the sale covers the debt, the surplus and the position's forfeited reserve go to the equity; if not, the shortfall is a loss (2.5). The table counts challenges started in the range. Its "net for FPS holders" is auction gains minus liquidation losses.</p>
+        <p>In phase 2 the challenger gets their own collateral back plus 2% of the proceeds. If the sale covers the debt, the surplus and the position's forfeited reserve go to the equity; if not, the shortfall is a loss (5.7). The table counts challenges started in the range. Its "net for FPS holders" is auction gains minus liquidation losses.</p>
       </section>
 
       <section class="m-sec" id="m-distance" aria-labelledby="m-distance-h">
@@ -635,18 +679,24 @@ tfoot td{font-weight:600;border-top:1px solid var(--border-strong);border-bottom
       </section>
 
       <!-- Part 5 -->
-      <header class="m-band"><div><h2><small>Part 5</small>FCS / FPS</h2><p>What moved the equity, what holders earned, and the price of FCS on DEXes.</p></div><button type="button" data-goto="fcs">Open FCS / FPS</button></header>
+      <header class="m-band"><div><h2><small>Part 5</small>FCS / FPS</h2><p>What moved the equity, what holders earned, the interest margin, the reserve, and FCS on DEXes.</p></div><button type="button" data-goto="fcs">Open FCS / FPS</button></header>
+
+      <section class="m-sec" id="m-economics" aria-labelledby="m-economics-h">
+        <small>5.1 · Gains and losses diagram</small>
+        <h3 id="m-economics-h">Every ZCHF that enters or leaves the equity, by where it comes from</h3>
+        <p>The diagram sums the items of the FPS chart (5.5) over the chart range and shows where each one comes from and where it goes. In: borrower interest and proposal fees from the Minting Hubs, auction gains from challenges, and the 0.3% entry and exit fees paid by FPS investors. Out: savings interest to savers, liquidation losses and minter or bridge losses as bad debt, and redemptions.</p>
+        <p>Amounts are booked, as the Equity contract records them, so a loan's interest shows in full on the day it was minted (5.6). Capital entries and exits are hidden by default: they change who owns the equity, not what it earns. An item that ran the other way over the range is drawn in the other colour. Line width grows with the square root of the amount, so small items stay visible.</p>
+      </section>
 
       <section class="m-sec" id="m-fps-price" aria-labelledby="m-fps-price-h">
-        <small>5.1 · FPS price</small>
+        <small>5.2 · FPS price</small>
         <h3 id="m-fps-price-h">The FPS price is three times the equity per share</h3>
         <code class="m-f">FPS price = 3 × equity / FPS supply
 new supply = supply × (new equity / equity)^(1/3)</code>
         <p>Investing ZCHF mints FPS along this curve: supply grows with the cube root of the equity, so each investment raises the price. Redeeming does the reverse. Both pay 0.3%, which stays in the equity. A holder can redeem directly only once their average holding period is 90 days or more; before that, only the secondary market. Equity, price and supply shown here match direct reads of the Equity contract, checked at month ends from Dec 2025 to Aug 2026 and on 10 Dec 2026.</p>
       </section>
-
       <section class="m-sec" id="m-returns" aria-labelledby="m-returns-h">
-        <small>5.2 · Returns</small>
+        <small>5.3 · Returns</small>
         <h3 id="m-returns-h">What holders earned = the protocol's return on equity + the curve effect</h3>
         <p>Each P&amp;L chart opens with three figures over the chart range.</p>
         <figure class="m-fig">
@@ -660,16 +710,14 @@ new supply = supply × (new equity / equity)^(1/3)</code>
         <p>Net income is profits minus losses booked by the Equity contract in the Frankencoin daily log, whatever the pills show. The range starts at the end of the day before its first day. Ranges up to a year are annualised as return × 365 / days; longer ones are compounded to a yearly rate. This is the method frankencoin.com uses.</p>
         <p>For FCS, net income is the chart's items without deposits, withdrawals and curve effects, on FCS assets. One FCS is valued at its share of the equity; the redemption discount is not deducted. Ranges under six months are flagged: a few large prepaid loans can swing them.</p>
       </section>
-
       <section class="m-sec" id="m-prepaid" aria-labelledby="m-prepaid-h">
-        <small>5.3 · Prepaid interest</small>
+        <small>5.4 · Prepaid interest</small>
         <h3 id="m-prepaid-h">A second return on equity spreads each loan's interest over its term</h3>
-        <p>Frankencoin's figure counts interest on the day a borrower pays it, which can be years ahead of the time it covers. The second row of figures spreads each upfront payment evenly over its loan's term, and counts what remains when the position closes (see the figure in 2.4). Equity, price and supply are the same in both rows; only the timing differs.</p>
-        <p><b>Interest booked in advance, not yet earned</b> is the upfront interest received during the range that covers days after its end, with the total still unearned. <b>Interest from collateral with no DEX market</b> is the share of booked interest paid by positions whose collateral has under $10k of DEX liquidity (2.6). That interest came out of ZCHF lent against the same collateral, so it only becomes real income if the loan is repaid. The largest single upfront payment in the range is named under the figures.</p>
+        <p>Frankencoin's figure counts interest on the day a borrower pays it, which can be years ahead of the time it covers. The second row of figures spreads each upfront payment evenly over its loan's term, and counts what remains when the position closes (see the figure in 5.6). Equity, price and supply are the same in both rows; only the timing differs.</p>
+        <p><b>Interest booked in advance, not yet earned</b> is the upfront interest received during the range that covers days after its end, with the total still unearned. <b>Interest from collateral with no DEX market</b> is the share of booked interest paid by positions whose collateral has under $10k of DEX liquidity (2.2). That interest came out of ZCHF lent against the same collateral, so it only becomes real income if the loan is repaid. The largest single upfront payment in the range is named under the figures.</p>
       </section>
-
       <section class="m-sec" id="m-equity-moves" aria-labelledby="m-equity-moves-h">
-        <small>5.4 · Gains and losses</small>
+        <small>5.5 · Gains and losses</small>
         <h3 id="m-equity-moves-h">Every ZCHF that enters or leaves the equity is sorted into one item</h3>
         <p>Each profit or loss event of the Equity contract (Ponder) is sorted by the contract that triggered it. Savings modules and the CCIP bridge accounting: savings cost. Minting Hub profits and losses, netted per transaction: auction gain or liquidation loss. Profits of exactly 1,000 or 1,200 ZCHF: proposal fees. Other profits: borrower interest. Investments and redemptions come from equity trades, with the 0.3% fee split out. The items add up to the daily equity log to the ZCHF.</p>
         <div class="m-gl">
@@ -690,18 +738,60 @@ new supply = supply × (new equity / equity)^(1/3)</code>
         </div>
         <p>The percentage view divides each item by the equity at the start of its interval: its effect on the FPS price at constant supply. Savings interest paid on other chains reaches the equity when it is settled over CCIP.</p>
       </section>
-
+      <section class="m-sec" id="m-booked" aria-labelledby="m-booked-h">
+        <small>5.6 · Booked and accrued interest</small>
+        <h3 id="m-booked-h">Booked interest lands in one block at mint; accrued interest builds day by day</h3>
+        <p>The "Loan interest vs savings interest" card on the FCS / FPS tab has two bases. <b>Booked</b> is what the Equity contract records: borrowers pay a loan's interest on the day they mint, for its whole term, so booked revenue jumps with each new loan. Savings interest is booked when savers collect it. Booked revenue also includes other minting revenue. <b>Accrued</b> is borrowed × average loan rate / 365 against savings × savings rate / 365, every day, whatever the cash does.</p>
+        <figure class="m-fig">
+          <svg viewBox="0 0 760 300" role="img" aria-label="One loan seen three ways. Booked: all 8,000 ZCHF of interest on day one. Spread over the term: 333 a month, then the unearned 4,000 when the loan is repaid after 12 months. Accrued: 333 a month while the debt is open, nothing after repayment.">
+            <line class="dg-dash" x1="440" y1="16" x2="440" y2="272"/><text class="dg-s" x="446" y="16">repaid</text>
+            <line class="dg-dash" x1="732" y1="16" x2="732" y2="272"/><text class="dg-s" x="726" y="16" text-anchor="end">expiry</text>
+            <text class="dg-t" x="0" y="64">Booked</text><text class="dg-s" x="0" y="81">Frankencoin's figure</text>
+            <line class="bl" x1="160" y1="90" x2="744" y2="90"/>
+            <rect x="160" y="24" width="14" height="66" rx="2" style="fill:var(--s4)"/><text class="dg-s" x="182" y="38">8,000 on day one</text>
+            <text class="dg-t" x="0" y="154">Spread over the term</text><text class="dg-s" x="0" y="171">second row of returns (5.4)</text>
+            <line class="bl" x1="160" y1="180" x2="744" y2="180"/>
+            <g style="fill:var(--s4)"><rect x="160" y="177" width="14" height="3"/><rect x="183.3" y="177" width="14" height="3"/><rect x="206.7" y="177" width="14" height="3"/><rect x="230" y="177" width="14" height="3"/><rect x="253.3" y="177" width="14" height="3"/><rect x="276.7" y="177" width="14" height="3"/><rect x="300" y="177" width="14" height="3"/><rect x="323.3" y="177" width="14" height="3"/><rect x="346.7" y="177" width="14" height="3"/><rect x="370" y="177" width="14" height="3"/><rect x="393.3" y="177" width="14" height="3"/><rect x="416.7" y="177" width="14" height="3"/><rect x="433" y="147" width="14" height="33" rx="2"/></g>
+            <text class="dg-s" x="160" y="168">333 a month</text><text class="dg-s" x="455" y="160">4,000 not yet earned,</text><text class="dg-s" x="455" y="175">counted at close</text>
+            <text class="dg-t" x="0" y="244">Accrued</text><text class="dg-s" x="0" y="261">loan vs savings card</text>
+            <line class="bl" x1="160" y1="270" x2="744" y2="270"/>
+            <g style="fill:var(--s4)"><rect x="160" y="267" width="14" height="3"/><rect x="183.3" y="267" width="14" height="3"/><rect x="206.7" y="267" width="14" height="3"/><rect x="230" y="267" width="14" height="3"/><rect x="253.3" y="267" width="14" height="3"/><rect x="276.7" y="267" width="14" height="3"/><rect x="300" y="267" width="14" height="3"/><rect x="323.3" y="267" width="14" height="3"/><rect x="346.7" y="267" width="14" height="3"/><rect x="370" y="267" width="14" height="3"/><rect x="393.3" y="267" width="14" height="3"/><rect x="416.7" y="267" width="14" height="3"/></g>
+            <text class="dg-s" x="160" y="258">333 a month while the debt is open</text><text class="dg-s" x="455" y="263">nothing: the debt is gone</text>
+            <text class="dg-s" x="160" y="290">month 0</text><text class="dg-s" x="440" y="290" text-anchor="middle">12</text><text class="dg-s" x="732" y="290" text-anchor="middle">24</text>
+          </svg>
+          <figcaption>One loan of 100,000 ZCHF for 24 months at 4%, repaid after 12 months. The borrower pays 8,000 ZCHF of interest at mint and gets none of it back.</figcaption>
+        </figure>
+        <p>Over a year or more the bases get close; over a month they can differ several times over, which is why the card warns on short ranges. The "Interest split" bar shows how much of what borrowers paid went to savers and how much stayed with the equity. Break-even savings = borrowed × loan rate / savings rate: the savings balance at which loan interest exactly pays the savers.</p>
+      </section>
+      <section class="m-sec" id="m-reserve" aria-labelledby="m-reserve-h">
+        <small>5.7 · Reserve and losses</small>
+        <h3 id="m-reserve-h">A loss hits the position's own reserve first, then the equity</h3>
+        <p>The reserve is all the ZCHF held by the Equity contract. The minter reserves are the per-loan deposits (minted × reserve contribution), grouped by collateral in the reserve chart of the FCS / FPS tab and rebuilt from every minting update; the rebuild matches the live figure. Equity is the rest and belongs to FPS holders. When an auction sells collateral for less than the debt, the shortfall is covered in this order:</p>
+        <figure class="m-fig">
+          <svg viewBox="0 0 760 92" role="img" aria-label="A shortfall is covered first by the position's own minter reserve, then by the equity, then by all other minter reserves pro rata.">
+            <defs><marker id="mk3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
+            <rect class="dg-box" x="0" y="18" width="154" height="56" rx="10"/><text class="dg-t" x="77" y="43" text-anchor="middle">Shortfall</text><text class="dg-s" x="77" y="61" text-anchor="middle">debt − auction proceeds</text>
+            <line class="dg-ln" x1="156" y1="46" x2="198" y2="46" marker-end="url(#mk3)"/>
+            <rect class="dg-box" x="202" y="18" width="154" height="56" rx="10"/><text class="dg-t" x="279" y="43" text-anchor="middle">1 · Own reserve</text><text class="dg-s" x="279" y="61" text-anchor="middle">the position's deposit</text>
+            <line class="dg-ln" x1="358" y1="46" x2="400" y2="46" marker-end="url(#mk3)"/><text class="dg-s" x="379" y="36" text-anchor="middle">rest</text>
+            <rect x="404" y="18" width="154" height="56" rx="10" style="fill:color-mix(in srgb,var(--s1) 16%,var(--surface));stroke:var(--s1)"/><text class="dg-t" x="481" y="43" text-anchor="middle">2 · Equity</text><text class="dg-s" x="481" y="61" text-anchor="middle">FPS holders</text>
+            <line class="dg-ln" x1="560" y1="46" x2="602" y2="46" marker-end="url(#mk3)"/><text class="dg-s" x="581" y="36" text-anchor="middle">rest</text>
+            <rect class="dg-box" x="606" y="18" width="154" height="56" rx="10"/><text class="dg-t" x="683" y="43" text-anchor="middle">3 · Other reserves</text><text class="dg-s" x="683" y="61" text-anchor="middle">all minters, pro rata</text>
+          </svg>
+          <figcaption>Order in which an auction shortfall is absorbed.</figcaption>
+        </figure>
+        <p>Since the FPS price is 3 × equity / supply, each ZCHF of loss that reaches the equity takes 3 ZCHF off the FPS market cap.</p>
+      </section>
       <section class="m-sec" id="m-fcs" aria-labelledby="m-fcs-h">
-        <small>5.5 · FCS</small>
+        <small>5.8 · FCS</small>
         <h3 id="m-fcs-h">FCS is a share of FPS, valued at the equity</h3>
         <code class="m-f">FCS assets = equity × FCS supply / FPS supply
 redemption discount d = ((S − q/2) / (S + R))⁴</code>
         <p>FCS wraps FPS one for one on Ethereum. Its chart takes every FPS item times the FCS share of the FPS supply that day, adds its own deposits, wraps, withdrawals and unwraps, and starts at FCS launch. What remains of the daily change in FCS assets is shown as curve effects, of either sign.</p>
         <p>An FCS holder can redeem at any time, without the 90-day wait, but pays the discount above: q is the redemption, S the supply, R the recent redemptions, decaying over 7 days. Large or crowded exits pay more. The discount stays in the pool, and part of it reaches the equity. FCS redemption fees go to the equity, and only FCS's share of them comes back to the pool.</p>
       </section>
-
       <section class="m-sec" id="m-fcs-dex" aria-labelledby="m-fcs-dex-h">
-        <small>5.6 · FCS on DEXes</small>
+        <small>5.9 · FCS on DEXes</small>
         <h3 id="m-fcs-dex-h">The contract puts a floor and a ceiling around the DEX price</h3>
         <figure class="m-fig">
           <svg viewBox="0 0 760 214" role="img" aria-label="The contract mints FCS at the FPS price plus 0.3% and redeems at the FPS price times the discount. Between the two, the DEX price can drift without arbitrage. Above, buying from the contract is cheaper. Below, buying on a DEX and redeeming pays.">
@@ -722,7 +812,6 @@ redemption discount d = ((S − q/2) / (S + R))⁴</code>
         <p>The price chart plots the daily close of each Uniswap pool (GeckoTerminal) against the contract price. The gap view is pool close / contract price − 1: below zero, FCS is cheaper on DEXes.</p>
         <p>The cost table quotes the same purchase two ways at build time. DEX: KyberSwap's best route over all Ethereum pools, gas excluded. Contract: Frankencoin's preview of an FCS deposit, which follows the FPS curve and adds 0.3%. Price impact = average price / price of a 100 ZCHF buy − 1.</p>
       </section>
-
       <!-- Part 6 -->
       <header class="m-band"><div><h2><small>Part 6</small>Data</h2><p>Where the numbers come from and how fresh they are.</p></div></header>
 
@@ -744,7 +833,7 @@ redemption discount d = ((S − q/2) / (S + R))⁴</code>
             <line class="dg-ln" x1="214" y1="70" x2="252" y2="70" marker-end="url(#mk8)"/><line class="dg-ln" x1="214" y1="170" x2="252" y2="170" marker-end="url(#mk8)"/>
             <text class="dg-s" x="234" y="124" text-anchor="middle">reads</text>
             <rect class="dg-box" x="256" y="42" width="170" height="56" rx="10"/><text class="dg-t" x="270" y="66">build_venues.py</text><text class="dg-s" x="270" y="84">venues</text>
-            <rect class="dg-box" x="256" y="142" width="170" height="56" rx="10"/><text class="dg-t" x="270" y="166">build_protocol.py</text><text class="dg-s" x="270" y="184">protocol, market, liquidations, FCS</text>
+            <rect class="dg-box" x="256" y="142" width="170" height="56" rx="10"/><text class="dg-t" x="270" y="166">build_protocol.py</text><text class="dg-s" x="270" y="184">overview, markets, liquidations, FCS</text>
             <line class="dg-ln" x1="426" y1="70" x2="482" y2="70" marker-end="url(#mk8)"/><line class="dg-ln" x1="426" y1="170" x2="482" y2="170" marker-end="url(#mk8)"/>
             <text class="dg-s" x="454" y="62" text-anchor="middle">writes</text><text class="dg-s" x="454" y="162" text-anchor="middle">writes</text>
             <rect x="486" y="50" width="120" height="40" rx="8" style="fill:var(--accent-wash);stroke:var(--accent)"/><text class="dg-t" x="546" y="75" text-anchor="middle">data.json</text>
@@ -773,11 +862,11 @@ redemption discount d = ((S − q/2) / (S + R))⁴</code>
     </article>
     <nav class="m-toc" aria-label="Methodology contents">
       <p>Terms</p><a href="#m-terms" data-m="terms">Words used on every tab</a>
-      <p>1 · Venues</p><a href="#m-venues" data-m="venues">What counts</a><a href="#m-apr" data-m="apr">Revenue and APR</a><a href="#m-tvl" data-m="tvl">TVL</a><a href="#m-apr-now" data-m="apr-now">APR now</a>
-      <p>2 · Protocol</p><a href="#m-minting" data-m="minting">Minting</a><a href="#m-supply" data-m="supply">Supply and collateral</a><a href="#m-savings" data-m="savings">Savings and loans</a><a href="#m-booked" data-m="booked">Booked and accrued</a><a href="#m-reserve" data-m="reserve">Reserve and losses</a><a href="#m-collateral" data-m="collateral">Debt by collateral</a>
-      <p>3 · Market</p><a href="#m-peg" data-m="peg">Price in CHF</a><a href="#m-mvolume" data-m="mvolume">Trading volume</a><a href="#m-depth" data-m="depth">Depth</a>
+      <p>1 · Overview</p><a href="#m-minting" data-m="minting">Minting</a><a href="#m-supply" data-m="supply">Supply and collateral</a><a href="#m-peg" data-m="peg">Price in CHF and USD</a><a href="#m-rates" data-m="rates">Borrow rates by collateral</a><a href="#m-savings" data-m="savings">svZCHF savings rate</a>
+      <p>2 · Markets</p><a href="#m-markets" data-m="markets">Collateral markets</a><a href="#m-collateral" data-m="collateral">Debt by collateral</a>
+      <p>3 · Venues</p><a href="#m-venues" data-m="venues">What counts</a><a href="#m-apr" data-m="apr">Revenue and APR</a><a href="#m-tvl" data-m="tvl">TVL</a><a href="#m-apr-now" data-m="apr-now">APR now</a><a href="#m-views" data-m="views">Views and ZCHF balance</a><a href="#m-exchanges" data-m="exchanges">Exchanges</a><a href="#m-mvolume" data-m="mvolume">Trading volume</a><a href="#m-depth" data-m="depth">Depth</a>
       <p>4 · Liquidations</p><a href="#m-challenge" data-m="challenge">Challenges</a><a href="#m-distance" data-m="distance">Distance</a><a href="#m-expiry" data-m="expiry">Expiry</a>
-      <p>5 · FCS / FPS</p><a href="#m-fps-price" data-m="fps-price">FPS price</a><a href="#m-returns" data-m="returns">Returns</a><a href="#m-prepaid" data-m="prepaid">Prepaid interest</a><a href="#m-equity-moves" data-m="equity-moves">Gains and losses</a><a href="#m-fcs" data-m="fcs">FCS</a><a href="#m-fcs-dex" data-m="fcs-dex">FCS on DEXes</a>
+      <p>5 · FCS / FPS</p><a href="#m-economics" data-m="economics">Gains and losses diagram</a><a href="#m-fps-price" data-m="fps-price">FPS price</a><a href="#m-returns" data-m="returns">Returns</a><a href="#m-prepaid" data-m="prepaid">Prepaid interest</a><a href="#m-equity-moves" data-m="equity-moves">Gains and losses</a><a href="#m-booked" data-m="booked">Booked and accrued</a><a href="#m-reserve" data-m="reserve">Reserve and losses</a><a href="#m-fcs" data-m="fcs">FCS</a><a href="#m-fcs-dex" data-m="fcs-dex">FCS on DEXes</a>
       <p>6 · Data</p><a href="#m-data" data-m="data">From source to page</a><a href="#m-gaps" data-m="gaps">Known gaps</a>
     </nav>
    </div>
@@ -794,6 +883,7 @@ const DAY = 86400000;
 const mlink = m => m ? ` <a class="mlink" href="#m-${m}" data-m="${m}">How it's measured</a>` : '';
 const setNote = (node, txt, m) => { node.innerHTML = esc(txt || '') + mlink(m); };
 const S = { a: 0, b: 0, ccy: 'CHF', preset: '365', cat: 'dex' };
+const TRADE_CATS = ['dex', 'cex'];
 let D, V = [], day0;
 
 // ---------- metric definitions ----------
@@ -802,11 +892,15 @@ const n0 = x => x ?? 0;
 const M = {
   dex: [
     {k:'tvl', l:'TVL', kind:'stock', f:(v,i)=>val(v,'tvl',i)},
+    {k:'zbal', l:'ZCHF balance', kind:'stock', f:(v,i)=>val(v,'zbal',i)},
     {k:'vol', l:'Volume', kind:'flow', f:(v,i)=>val(v,'vol',i)},
     {k:'fees', l:'LP fees', kind:'flow', f:(v,i)=>val(v,'fees',i)},
     {k:'inc', l:'Incentives', kind:'flow', f:(v,i)=>val(v,'inc',i)},
     {k:'rev', l:'Total revenue', kind:'flow', f:(v,i)=>{const a=val(v,'fees',i),b=val(v,'inc',i);return a==null&&b==null?null:n0(a)+n0(b)}},
     {k:'apr', l:'APR', kind:'rate', num:(v,i)=>{const a=val(v,'fees',i),b=val(v,'inc',i);return a==null&&b==null?null:n0(a)+n0(b)}, den:(v,i)=>val(v,'tvl',i)},
+  ],
+  cex: [
+    {k:'vol', l:'Volume', kind:'flow', f:(v,i)=>val(v,'vol',i)},
   ],
   lend: [
     {k:'tvl', l:'TVL', kind:'stock', f:(v,i)=>val(v,'tvl',i)},
@@ -827,14 +921,18 @@ const M = {
   ],
 };
 const CAT = {
-  dex: {title:'DEX pools', blurb:'Liquidity pools with ZCHF on one side.', cols:['tvl','vol','vt','fees','inc','rev','apr','now'], def:'tvl'},
-  lend: {title:'Lending markets', blurb:'Money markets that lend ZCHF or take it as collateral.', cols:['tvl','borrowed','lrev','linc','binc','rev','lapr','bapr'], def:'borrowed'},
-  vault: {title:'Vaults', blurb:'Yield vaults holding ZCHF or ZCHF LP tokens.', cols:['tvl','rev','inc','total','apr'], def:'tvl'},
+  dex: {title:'DEX pools', blurb:'Liquidity pools with ZCHF on one side.', cols:['tvl','zbal','vol','vt','fees','inc','rev','apr','now'], def:'tvl', unit:'Pool'},
+  cex: {title:'Exchanges', blurb:'Centralised exchanges with a ZCHF order book. Kraken lists ZCHF/CHF and ZCHF/USD since 8 Oct 2026.', cols:['vol','davg'], def:'vol', unit:'Pair'},
+  lend: {title:'Lending markets', blurb:'Money markets that lend ZCHF or take it as collateral.', cols:['tvl','borrowed','lrev','linc','binc','rev','lapr','bapr'], def:'borrowed', unit:'Market'},
+  vault: {title:'Vaults', blurb:'Yield vaults holding ZCHF or ZCHF LP tokens.', cols:['tvl','rev','inc','total','apr'], def:'tvl', unit:'Vault'},
 };
-const COLS = {vt:{k:'vt', l:'Vol/TVL', kind:'ratio'},
+const COLS = {vt:{k:'vt', l:'Vol/TVL', kind:'ratio'}, davg:{k:'davg', l:'Daily average', kind:'flow', tip:'Volume in range / days in range (from the first trade).'},
   now:{k:'now', l:'APR now', kind:'rate', tip:'Current rate as shown on each venue\'s site: LP fees (last 24 h; Curve: base APR) + current incentives (Curve: CRV at min. boost). Not tied to the chart range.'}};
 const nowApr = v => { const c = v.current || {}; return c.feeApr == null && c.incApr == null ? null : n0(c.feeApr) + n0(c.incApr); };
-const CAT_ORDER = ['dex', 'lend', 'vault'];
+const CAT_ORDER = ['dex', 'cex', 'lend', 'vault'];
+const CAT_GROUPS = [['Trading', ['dex', 'cex']], ['Lending', ['lend', 'vault']]];
+// platform of a venue: its protocol without version (Uniswap v3 and v4 -> Uniswap)
+const platOf = v => v.proto.replace(/\s+v\d+$/i, '').replace(/ Slipstream$/, '').replace(/ vault$/, '');
 
 // ---------- money ----------
 const conv = (x, i) => x == null ? null : (S.ccy === 'USD' ? x : x / D.fx.zchfUsd[i]);
@@ -865,6 +963,7 @@ function aggMany(vs, m, a, b) {
 function cell(v, cat, k, a, b) {
   if (k === 'vt') { const vol = agg(v, M.dex[1], a, b), t = avgStock(v, M.dex[0], a, b); return vol != null && t ? vol / t : null; }
   if (k === 'now') return nowApr(v);
+  if (k === 'davg') { const vol = agg(v, M[cat][0], a, b), d = b - Math.max(a, v.first) + 1; return vol != null && d > 0 ? vol / d : null; }
   return agg(v, M[cat].find(m => m.k === k), a, b);
 }
 function avgStock(v, m, a, b) { let s = 0, n = 0; for (let i = a; i <= b; i++) { const x = m.f(v,i); if (x != null) { s += conv(x,i); n++; } } return n ? s/n : null; }
@@ -875,15 +974,21 @@ function initSections() {
   const host = $('#sections');
   const cats = CAT_ORDER.filter(c => V.some(v => v.cat === c));
   if (!cats.includes(S.cat)) S.cat = cats[0];
-  host.innerHTML = `<div class="catbar"><div class="seg seg-lg" id="catseg" aria-label="Venue type">${cats.map(c =>
-    `<button data-cat="${c}" aria-pressed="${c === S.cat}">${esc(CAT[c].title)}<span class="cnt">${V.filter(v => v.cat === c).length}</span></button>`).join('')}</div></div>`;
-  host.querySelectorAll('#catseg button').forEach(btn => btn.addEventListener('click', () => showCat(btn.dataset.cat)));
+  host.innerHTML = `<div class="catbar">${CAT_GROUPS.map(([g, cs]) => cs.filter(c => cats.includes(c))).map((cs, j) => !cs.length ? '' :
+    `<div class="catgrp"><span class="lbl">${esc(CAT_GROUPS[j][0].toUpperCase())}</span><div class="seg seg-lg catseg" aria-label="${esc(CAT_GROUPS[j][0])} venues">${cs.map(c =>
+    `<button data-cat="${c}" aria-pressed="${c === S.cat}">${esc(CAT[c].title)}<span class="cnt">${V.filter(v => v.cat === c).length}</span></button>`).join('')}</div></div>`).join('')}</div>`;
+  host.querySelectorAll('.catseg button').forEach(btn => btn.addEventListener('click', () => showCat(btn.dataset.cat)));
   for (const cat of cats) {
     const vs = V.filter(v => v.cat === cat);
     // colour slots follow each venue's TVL rank at load and never move afterwards
-    const order = [...vs].sort((x,y) => n0(lastTvl(y)) - n0(lastTvl(x)) || n0(peakTvl(y)) - n0(peakTvl(x)));
+    const size = v => v.series.tvl ? n0(lastTvl(v)) : aggMany([v], M[cat][0], 0, D.days - 1) || 0;
+    const order = [...vs].sort((x,y) => size(y) - size(x) || n0(peakTvl(y)) - n0(peakTvl(x)));
     order.forEach((v, j) => v.slot = j < 7 ? j + 1 : 0);
-    sec[cat] = { vs: order, sel: new Set(order.map(v => v.id)), metric: CAT[cat].def, sort: {k:'tvl', dir:-1} };
+    // platforms ranked the same way, for the Platform view
+    const pl = {}; order.forEach(v => pl[platOf(v)] = (pl[platOf(v)] || 0) + size(v));
+    const plats = Object.keys(pl).sort((x, y) => pl[y] - pl[x]);
+    sec[cat] = { vs: order, sel: new Set(order.map(v => v.id)), metric: CAT[cat].def, sort: {k: CAT[cat].cols[0], dir:-1}, group: 'pool',
+      platC: Object.fromEntries(plats.map((p, j) => [p, j < 7 ? `var(--s${j + 1})` : 'var(--s0)'])) };
     const el = document.createElement('section'); el.id = 'sec-' + cat; el.hidden = cat !== S.cat;
     el.setAttribute('aria-label', CAT[cat].title);
     const opts = M[cat].map(m => `<option value="${m.k}"${m.k===CAT[cat].def?' selected':''}>${esc(m.l)}</option>`).join('');
@@ -892,8 +997,9 @@ function initSections() {
       <div class="card chart-card" id="chart-${cat}">
         <div class="cc-top"><div class="cc-title" data-ctitle></div>
           <div class="cc-tools">
-            <label class="pill"><span class="sr" style="position:absolute;left:-9999px">Metric</span><select data-metric aria-label="Chart metric">${opts}</select><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2.5 4.5 6 8l3.5-3.5"/></svg></label>
-            <div class="seg" data-mode aria-label="Scale"><button data-v="abs" aria-pressed="true">Amount</button><button data-v="share">Share</button></div>
+            <label class="pill"${M[cat].length < 2 ? ' hidden' : ''}><span class="sr" style="position:absolute;left:-9999px">Metric</span><select data-metric aria-label="Chart metric">${opts}</select><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2.5 4.5 6 8l3.5-3.5"/></svg></label>
+            ${segHTML('data-mode', [['abs', ICON_ABS, 'Amounts'], ['share', '%', 'Share of the total']], 'abs', 'Amounts or shares', 'icon')}
+            ${segHTML('data-group', [['total', 'Total'], ['platform', 'Platform'], ['pool', CAT[cat].unit]], 'pool', 'Group venues by')}
             <div class="seg" data-step aria-label="Interval"><button data-s="auto" aria-pressed="true">Auto</button><button data-s="d">Day</button><button data-s="w">Week</button><button data-s="m">Month</button></div>
           </div></div>
         <div class="cc-body"><div class="fig" data-fig><svg role="img" aria-label="${CAT[cat].title} chart"></svg></div><div class="side" data-side></div></div>
@@ -905,6 +1011,9 @@ function initSections() {
     el.querySelectorAll('[data-mode] button').forEach(btn => btn.addEventListener('click', () => {
       sec[cat].mode = btn.dataset.v; el.querySelectorAll('[data-mode] button').forEach(x => x.setAttribute('aria-pressed', x === btn)); drawChart(cat);
     }));
+    el.querySelectorAll('[data-group] button').forEach(btn => btn.addEventListener('click', () => {
+      sec[cat].group = btn.dataset.v; el.querySelectorAll('[data-group] button').forEach(x => x.setAttribute('aria-pressed', x === btn)); drawChart(cat); drawTable(cat);
+    }));
     el.querySelector('[data-metric]').addEventListener('change', e => { sec[cat].metric = e.target.value; drawChart(cat); });
     el.querySelectorAll('[data-step] button').forEach(btn => btn.addEventListener('click', () => {
       sec[cat].step = btn.dataset.s; el.querySelectorAll('[data-step] button').forEach(x => x.setAttribute('aria-pressed', x === btn)); drawChart(cat);
@@ -915,13 +1024,15 @@ function initSections() {
 function showCat(cat) {
   if (!sec[cat]) return;
   S.cat = cat;
-  document.querySelectorAll('#catseg button').forEach(b => b.setAttribute('aria-pressed', b.dataset.cat === cat));
+  document.querySelectorAll('.catseg button').forEach(b => b.setAttribute('aria-pressed', b.dataset.cat === cat));
   for (const c in sec) sec[c].el.hidden = c !== cat;
   try { localStorage.setItem('zchf-venues-cat', cat); } catch (e) {}
   drawChart(cat); drawTable(cat);
+  $('#trade-extra').hidden = !P || !TRADE_CATS.includes(cat);
+  if (!$('#trade-extra').hidden) ['mvol', 'depth'].forEach(id => PC[id] && PC[id]());
 }
 const lastTvl = v => { for (let i = D.days-1; i >= v.first; i--) { const x = val(v,'tvl',i); if (x != null) return x; } return null; };
-const peakTvl = v => Math.max(0, ...v.series.tvl.filter(x => x != null));
+const peakTvl = v => Math.max(0, ...(v.series.tvl || v.series.vol || []).filter(x => x != null));
 
 // ---------- buckets ----------
 function buckets(a, b, step) {
@@ -939,10 +1050,17 @@ function buckets(a, b, step) {
 
 // ---------- chart ----------
 const colorOf = v => `var(--s${v.slot})`;
+// colour of a venue in the current view: its own slot, its platform's, or the single total colour
+const colorIn = (cat, v) => { const s = sec[cat]; return s.group === 'total' ? 'var(--s1)' : s.group === 'platform' ? s.platC[platOf(v)] : v.slot ? colorOf(v) : 'var(--s0)'; };
 function seriesFor(cat) {
   const s = sec[cat], picked = s.vs.filter(v => s.sel.has(v.id));
+  if (s.group === 'total') return picked.length ? [{ id: '_all', name: picked.length === s.vs.length ? 'All venues' : 'Ticked venues (' + picked.length + ')', c: 'var(--s1)', vs: picked }] : [];
+  if (s.group === 'platform') {
+    const by = {}; picked.forEach(v => (by[platOf(v)] = by[platOf(v)] || []).push(v));
+    return Object.keys(s.platC).filter(p => by[p]).map(p => ({ id: 'p:' + p, name: p + (by[p].length > 1 ? ' (' + by[p].length + ')' : ''), c: s.platC[p], vs: by[p] }));
+  }
   const named = picked.filter(v => v.slot > 0), other = picked.filter(v => v.slot === 0);
-  const list = named.map(v => ({ id: v.id, name: v.name + ' · ' + v.chainName, c: colorOf(v), vs: [v] }));
+  const list = named.map(v => ({ id: v.id, name: v.name + (v.chainName !== v.proto ? ' · ' + v.chainName : ''), c: colorOf(v), vs: [v] }));
   if (other.length) list.push({ id: '_other', name: `Other (${other.length})`, c: 'var(--s0)', vs: other });
   return list;
 }
@@ -1031,13 +1149,13 @@ function drawChart(cat) {
   const sideEl = el.querySelector('[data-side]'); sideEl.innerHTML = side;
   sideEl.querySelectorAll('.lg').forEach(btn => btn.addEventListener('click', () => {
     const id = btn.dataset.id;
-    if (id === '_other') s.vs.filter(v => v.slot === 0).forEach(v => s.sel.delete(v.id)); else s.sel.delete(id);
+    const se = ser.find(x => x.id === id); if (se) se.vs.forEach(v => s.sel.delete(v.id));
     drawChart(cat); drawTable(cat);
   }));
   const notes = [];
   if (m.kind === 'rate') notes.push('Lines clipped to keep small venues readable.');
   if (s.vs.some(v => v.est && s.sel.has(v.id)) && (m.k === 'tvl' || m.kind === 'rate')) notes.push('Some TVL is estimated (est. in the table).');
-  setNote(el.querySelector('[data-note]'), notes.join(' '), m.k === 'tvl' ? 'tvl' : 'apr');
+  setNote(el.querySelector('[data-note]'), notes.join(' '), cat === 'cex' ? 'exchanges' : m.k === 'tvl' ? 'tvl' : m.k === 'zbal' ? 'views' : m.k === 'vol' ? 'mvolume' : 'apr');
   // hover
   const hit = svg.querySelector('[data-hit]'), xh = svg.querySelector('[data-xh]'), tip = $('#tip');
   const move = e => {
@@ -1077,7 +1195,7 @@ function drawTable(cat) {
   const rows = s.vs.map(v => ({ v, c: Object.fromEntries(cols.map(m => [m.k, cell(v, cat, m.k, S.a, S.b)])) }))
     .filter(r => r.v.first <= S.b);
   // hide venues that were empty for the whole range (dead pools, markets not yet open)
-  const tvlM = M[cat][0], alive = r => { for (let i = S.a; i <= S.b; i++) if (n0(tvlM.f(r.v, i)) >= 1000) return true; return false; };
+  const tvlM = M[cat][0], floor = tvlM.kind === 'flow' ? 1 : 1000, alive = r => { for (let i = S.a; i <= S.b; i++) if (n0(tvlM.f(r.v, i)) >= floor) return true; return false; };
   const hidden = rows.length - rows.filter(alive).length;
   for (let j = rows.length - 1; j >= 0; j--) if (!alive(rows[j])) rows.splice(j, 1);
   const { k: sk, dir } = s.sort;
@@ -1087,13 +1205,13 @@ function drawTable(cat) {
   const ar = k => s.sort.k === k ? (s.sort.dir < 0 ? '▾' : '▴') : '▾';
   const allOn = s.vs.every(v => s.sel.has(v.id));
   let h = `<thead><tr><th class="cb"><input type="checkbox" data-all ${allOn?'checked':''} aria-label="Select all venues for the chart"></th>
-    <th class="l" data-sort="name" ${sk==='name'?`aria-sort="${dir<0?'descending':'ascending'}"`:''}>${cat==='dex'?'Pool':cat==='lend'?'Market':'Vault'} <span class="ar">${ar('name')}</span></th>`;
+    <th class="l" data-sort="name" ${sk==='name'?`aria-sort="${dir<0?'descending':'ascending'}"`:''}>${CAT[cat].unit} <span class="ar">${ar('name')}</span></th>`;
   cols.forEach(m => { h += `<th data-sort="${m.k}"${m.tip ? ` title="${esc(m.tip)}"` : ''} ${sk===m.k?`aria-sort="${dir<0?'descending':'ascending'}"`:''}>${esc(m.l)} <span class="ar">${ar(m.k)}</span></th>`; });
   h += `</tr></thead><tbody>`;
   rows.forEach(({ v, c }) => {
-    const sub = [v.proto !== v.name.split(' ')[0] ? v.proto : '', v.chainName].filter(Boolean).join(' · ');
+    const sub = [v.proto !== v.name.split(' ')[0] ? v.proto : '', v.chainName !== v.proto ? v.chainName : ''].filter(Boolean).join(' · ');
     h += `<tr><td class="cb"><input type="checkbox" data-id="${esc(v.id)}" ${s.sel.has(v.id)?'checked':''} aria-label="Show ${esc(v.name)} in chart"></td>
-      <td class="nm"><div class="vn"><span class="sw" style="--c:${v.slot?colorOf(v):'var(--s0)'}"></span><div><a href="${/^https:\/\//.test(v.url)?esc(v.url):'#'}" target="_blank" rel="noopener">${esc(v.name)}</a><small>${esc(sub)}${v.note?` <span class="est" title="${esc(v.note)}">i</span>`:''}</small></div></div></td>`;
+      <td class="nm"><div class="vn"><span class="sw" style="--c:${colorIn(cat, v)}"></span><div><a href="${/^https:\/\//.test(v.url)?esc(v.url):'#'}" target="_blank" rel="noopener">${esc(v.name)}</a><small>${esc(sub)}${v.note?` <span class="est" title="${esc(v.note)}">i</span>`:''}</small></div></div></td>`;
     cols.forEach(m => {
       const x = c[m.k];
       const cls = x == null ? 'dim' : (top[m.k] != null && x === top[m.k] ? 'top1' : '');
@@ -1143,7 +1261,8 @@ function drawKpis() {
     k('DEX liquidity', stockAt('dex','tvl',end), stockAt('dex','tvl',start)) +
     k('DEX volume in range', vol, null, fmtC, `${fmtC(vol / days)} a day on average`) +
     k('Lending TVL', stockAt('lend','tvl',end), stockAt('lend','tvl',start)) +
-    k('Vault TVL', stockAt('vault','tvl',end), stockAt('vault','tvl',start));
+    k('Vault TVL', stockAt('vault','tvl',end), stockAt('vault','tvl',start)) +
+    (vs('cex').length ? k('Exchange volume in range', aggMany(vs('cex'), M.cex[0], start, end), null, fmtC, 'Kraken, ZCHF/CHF and ZCHF/USD') : '');
 }
 
 // ---------- range + currency ----------
@@ -1156,7 +1275,7 @@ function setRange(a, b, preset) {
 }
 function renderAll() {
   if (!$('#tab-venues').hidden) { drawKpis(); for (const c in sec) { drawChart(c); drawTable(c); } }
-  else renderProtocol();
+  renderProtocol();
 }
 function bindBar() {
   document.querySelectorAll('#presets button').forEach(btn => btn.addEventListener('click', () => {
@@ -1365,14 +1484,87 @@ const avgRange = (arr, a, b) => { let s = 0, n = 0; for (let i = a; i <= b; i++)
 
 function slots(keysByPeak) { const m = {}; keysByPeak.forEach((k, j) => m[k] = j < 7 ? `var(--s${j + 1})` : 'var(--s0)'); return m; }
 
-function buildZchfCharts() {
-  const root = $('#zchf-charts'); root.innerHTML = '';
-  const mk = cls => { const d = document.createElement('div'); if (cls) d.className = cls; root.appendChild(d); return d; };
-  const host = mk(), hPair1 = mk(), hMargin = mk(), hPair2 = mk('pair');
+// ---------- per-collateral daily series, rebuilt once from the positions: debt, rate, deposits, capacity ----------
+let MK = null;
+function buildMarketSeries() {
+  const N = P.days, by = {}, pos = P.positions;
+  const get = sym => by[sym] || (by[sym] = { sym, debt: new Float64Array(N), rnum: new Float64Array(N), rden: new Float64Array(N), dep: new Float64Array(N), miss: new Uint8Array(N), held: new Uint8Array(N), cap: new Float64Array(N), n: new Uint16Array(N), pos: [] });
+  for (const p of pos.pos) {
+    const g = get(pos.coll[p.c] || '?'), u = p.u; g.pos.push(p);
+    let k = 0;
+    for (let i = u[0][0]; i < N; i++) {
+      while (k + 1 < u.length && u[k + 1][0] <= i) k++;
+      const x = u[k], debt = x[1], size = x[3];
+      if (debt > 0) { g.debt[i] += debt; g.n[i]++; if (x[4] != null) { g.rnum[i] += debt * x[4]; g.rden[i] += debt; } }
+      if (size > 0) { g.held[i] = 1; const pr = cPrice(p.c, i); if (pr == null) g.miss[i] = 1; else g.dep[i] += size * pr; }
+    }
+  }
+  for (const [addr, c] of Object.entries(pos.cap || {})) { const g = get(pos.coll[addr] || '?'); c.v.forEach((x, j) => { if (c.first + j < N) g.cap[c.first + j] += x; }); }
+  // deposits on days without a market price for the collateral: DefiLlama's value of that token, when it has one
+  const llama = P.collateral.usd;
+  for (const g of Object.values(by)) {
+    g.depAt = i => !g.held[i] ? 0 : !g.miss[i] ? g.dep[i] : llama[g.sym] && at(llama[g.sym], i) != null ? at(llama[g.sym], i) / fxAt(i) : null;
+    g.rateAt = i => g.rden[i] > 0 ? g.rnum[i] / g.rden[i] : null;
+  }
+  const N1 = N - 1, peak = s => Math.max(...by[s].debt);
+  MK = { by, order: Object.keys(by).sort((a, b) => by[b].debt[N1] - by[a].debt[N1] || peak(b) - peak(a)), open: null, sort: { k: 'debt', dir: -1 } };
+  MK.order.forEach((s, j) => by[s].c = j < 7 ? `var(--s${j + 1})` : 'var(--s0)');
+}
+// debt-weighted rate over [a,b]
+const rateRange = (g, a, b) => { let n = 0, d = 0; for (let i = a; i <= b; i++) { n += g.rnum[i]; d += g.rden[i]; } return d > 0 ? n / d : null; };
+const avgOf = (f, a, b) => { let s = 0, n = 0; for (let i = a; i <= b; i++) { const x = f(i); if (x != null) { s += x; n++; } } return n ? s / n : null; };
+
+// ---------- OVERVIEW TAB ----------
+function buildOverview() {
+  const M = P.market;
   const usd = (x, i) => x == null ? null : (S.ccy === 'USD' ? x : x / fxAt(i));   // USD amounts -> display currency
   const supAt = i => at(P.supply, i);
-  // ---- 1. ZCHF supply (line) over the collateral behind it (stacked by token)
+  // ---- 1a. price in CHF: market price and Kraken's ZCHF/CHF book
+  const pHost = $('#price-charts'); pHost.innerHTML = '';
+  if (M) {
+    const series = [
+      { id: 'dex', name: 'Market price (DefiLlama × USD/CHF)', c: 'var(--s1)', arr: M.pegDex },
+      { id: 'cex', name: 'Kraken ZCHF/CHF', c: 'var(--s3)', arr: M.pegCex },
+    ];
+    const st = makeCard(pHost, 'peg', { aria: 'ZCHF price in Swiss francs', modes: false, steps: true });
+    const o = {
+      kind: 'lines', tight: true, first: M.first, series, title: 'ZCHF in CHF, {unit} average',
+      get: (se, a, b) => avgOf(i => mAt(se.arr, i), a, b),
+      range: (se, a, b) => avgOf(i => { const x = mAt(se.arr, i); return x == null ? null : Math.abs(x - 1); }, a, b),
+      fmt: x => x == null ? '–' : x < .5 ? Math.round(x * 1e4) + ' bps avg. gap' : chf4(x), fmtY: x => x.toFixed(3),
+      overlay: [{ id: 'par', name: '1 CHF', c: 'var(--ink-muted)', dash: '4 4', width: 1.25, get: () => 1, range: () => 1, fmt: () => 'par' }],
+      tipExtra: (a, b) => {
+        let lo = null, hi = null; for (let i = a; i <= b; i++) { const x = mAt(M.pegDex, i); if (x != null) { lo = lo == null ? x : Math.min(lo, x); hi = hi == null ? x : Math.max(hi, x); } }
+        const d = o.get(series[0], a, b);
+        return `<div class="sep"></div><div class="r"><span>Gap to 1 CHF</span><b>${esc(bps(d == null ? null : d - 1))}</b></div>` + (a !== b && lo != null ? `<div class="r"><span>Daily low – high</span><b>${esc(lo.toFixed(4) + ' – ' + hi.toFixed(4))}</b></div>` : '');
+      },
+      note: 'Daily price near 00:00 UTC. Legend: average gap to 1 CHF.', m: 'peg',
+    };
+    PC.peg = () => seriesChart(st, o);
+  }
+  // ---- 1b. price in USD: DefiLlama, Kraken ZCHF/USD, and what one Swiss franc is worth in dollars
   {
+    const llUsd = i => { const x = M && M.usdDex ? mAt(M.usdDex, i) : null; return x != null ? x : (D.fx.zchfUsd.length ? D.fx.zchfUsd[i] : null); };
+    const chfUsd = i => { const p = M ? mAt(M.pegDex, i) : null, u = M && M.usdDex ? mAt(M.usdDex, i) : null; return p && u ? u / p : null; };
+    const series = [
+      { id: 'll', name: 'Market price (DefiLlama)', c: 'var(--s1)', f: llUsd },
+      { id: 'kr', name: 'Kraken ZCHF/USD', c: 'var(--s3)', f: i => M && M.usdCex ? mAt(M.usdCex, i) : null },
+    ];
+    const lastOf = (f, a, b) => { for (let i = b; i >= a; i--) { const x = f(i); if (x != null) return x; } return null; };
+    const st = makeCard(pHost, 'pegusd', { aria: 'ZCHF price in US dollars', modes: false, steps: true });
+    const o = {
+      kind: 'lines', tight: true, first: 0, series, title: 'ZCHF in USD, {unit} average',
+      get: (se, a, b) => avgOf(se.f, a, b), range: (se, a, b) => lastOf(se.f, a, b),
+      fmt: x => x == null ? '–' : '$' + x.toFixed(4), fmtY: x => '$' + x.toFixed(2),
+      overlay: [{ id: 'chf', name: '1 CHF in USD', c: 'var(--ink-muted)', dash: '4 4', width: 1.25, get: (a, b) => avgOf(chfUsd, a, b), range: (a, b) => lastOf(chfUsd, a, b), fmt: x => x == null ? '–' : '$' + x.toFixed(4) }],
+      tipExtra: (a, b) => { const z = avgOf(llUsd, a, b), c = avgOf(chfUsd, a, b); return z && c ? `<div class="sep"></div><div class="r"><span>Gap to 1 CHF</span><b>${esc(bps(z / c - 1))}</b></div>` : ''; },
+      note: 'Legend: last price in range. Dashed: one franc in dollars (Kraken), which ZCHF should track.', m: 'peg',
+    };
+    PC.pegusd = () => seriesChart(st, o);
+  }
+  // ---- 2. ZCHF supply (line) over the collateral behind it (stacked by token)
+  {
+    const host = $('#supply-chart'); host.innerHTML = '';
     const cu = P.collateral.usd, toks = Object.keys(cu).filter(k => k !== 'Other');
     const main = toks.slice(0, 7), fold = toks.slice(7).concat(cu.Other ? ['Other'] : []);
     const series = main.map((k, j) => ({ id: 'c-' + k, name: k, c: `var(--s${j + 1})`, arr: cu[k] }));
@@ -1393,49 +1585,219 @@ function buildZchfCharts() {
     };
     PC.supply = () => seriesChart(st, o);
   }
-  // ---- 2. savings and loans: amounts on the left axis, their rates on the right
+  const rHost = $('#rate-charts'); rHost.innerHTML = '';
+  // ---- 3. borrow rate by collateral: debt-weighted rate of the open loans of each collateral
   {
-    const sv = P.savings, L = P.loans, sup = supAt;
-    const SAVC = 'var(--s1)', SVZC = 'color-mix(in srgb,var(--s1) 50%,#fff)', LOANC = 'var(--s4)';
-    const RSAV = 'color-mix(in srgb,var(--s1) 70%,var(--ink))', RLOAN = 'color-mix(in srgb,var(--s4) 70%,var(--ink))';
-    const series = [
-      { id: 'oth', name: 'Direct savings (all chains)', c: SAVC, arr: sv.other },
-      { id: 'sv', name: 'svZCHF vault', c: SVZC, arr: sv.svzchf },
-    ];
-    const ofSup = (arr, b) => { const z = sup(b); return z ? n0(at(arr, b)) / z : null; };
-    const debt = { id: 'debt', name: 'Borrowed (debt of open positions)', c: LOANC, under: true, fillOpacity: .2, width: 2,
-      get: (a, b) => zc(at(L.debt, b), b), range: (a, b) => zc(at(L.debt, b), b), fmt: fmtC };
-    const debtRel = Object.assign({}, debt, { get: (a, b) => ofSup(L.debt, b), range: (a, b) => ofSup(L.debt, b), fmt: x => pct(x, 1) });
-    const rate = (id, name, c, arr, dash) => ({ id, name, c, dash, halo: true, axis: 'right', get: (a, b) => avgRange(arr, a, b), range: (a, b) => avgRange(arr, a, b), fmt: x => pct(x, 2), fmtY: x => pct(x, 1) });
-    const rS = rate('srate', 'Savings rate (APR)', RSAV, L.srate, '6 3'), rL = rate('lrate', 'Average loan rate (debt-weighted)', RLOAN, L.rate, '6 3'), rB = rate('brate', 'Base rate of new loans', 'var(--ink-muted)', L.base, '1.5 3');
-    const st = makeCard(hPair1, 'savings', { aria: 'Savings and loans, amounts and rates', hidden: ['brate'] });
+    const L = P.loans, keys = MK.order.filter(s => MK.by[s].rden.some(x => x > 0)).slice(0, 7);
+    const series = keys.map(s => ({ id: 'r-' + s, name: s, c: MK.by[s].c, g: MK.by[s] }));
+    const rate = (id, name, c, arr, dash, width) => ({ id, name, c, dash, width, halo: !dash, get: (a, b) => avgRange(arr, a, b), range: (a, b) => avgRange(arr, a, b), fmt: x => pct(x, 2) });
+    const st = makeCard(rHost, 'brate', { aria: 'Borrow rate by collateral', modes: false, steps: true, hidden: ['base'] });
     const o = {
-      kind: 'area', series, title: 'Savings and loans', relTitle: 'Savings and loans, % of supply',
-      get: (se, a, b) => zc(at(se.arr, b), b), range: (se, a, b) => zc(at(se.arr, b), b), fmt: fmtC,
-      relGet: (se, a, b) => ofSup(se.arr, b), relRange: (se, a, b) => ofSup(se.arr, b), relFmt: x => pct(x, 1), relFmtY: x => pct(x, 0),
-      overlay: [debt, rS, rL, rB], relOverlay: [debtRel, rS, rL, rB], totalName: 'Deposited in savings',
-      sideGroups: [
-        { t: rel => 'Savings' + (rel ? ', % of supply' : '') + ' · ' + fmtDate(S.b), ids: ['oth', 'sv', 'srate'] },
-        { t: rel => 'Loans' + (rel ? ', % of supply' : '') + ' · ' + fmtDate(S.b), ids: ['debt', 'lrate', 'brate'] },
-      ],
-      tipExtra: (a, b) => {
-        const lr = avgRange(L.rate, a, b), sr = avgRange(L.srate, a, b), sav = n0(at(sv.svzchf, b)) + n0(at(sv.other, b)), d = n0(at(L.debt, b));
-        return `<div class="sep"></div><div class="r"><span>Loan rate − savings rate</span><b class="${lr - sr >= 0 ? 'pos' : 'neg'}">${esc(lr == null || sr == null ? '–' : pctS(lr - sr, 2).replace('%', ' pts'))}</b></div><div class="r"><span>Savings / borrowed</span><b>${esc(d ? pct(sav / d, 0) : '–')}</b></div>`;
-      },
-      note: 'Amounts at range end; dashed rates (right axis) are range averages.', m: 'savings',
-      relNote: 'As % of ZCHF supply; rates unchanged.',
+      kind: 'lines', series, title: 'Borrow rate by collateral, {unit}',
+      get: (se, a, b) => rateRange(se.g, a, b), range: (se, a, b) => rateRange(se.g, a, b), fmt: x => pct(x, 2), fmtY: x => pct(x, 1),
+      overlay: [rate('all', 'All loans, debt-weighted', 'var(--ink)', L.rate, null, 2.75), rate('base', 'Base rate of new loans', 'var(--ink-muted)', L.base, '1.5 3')],
+      tipExtra: (a, b) => { const d = series.map(se => [se, se.g.debt[b]]).filter(x => x[1] > 0).sort((p, q) => q[1] - p[1]); return d.length ? '<div class="sep"></div>' + d.map(([se, x]) => `<div class="r" style="--c:${se.c}"><i></i><span>${esc(se.name)} debt</span><b>${esc(fmtC(zc(x, b)))}</b></div>`).join('') : ''; },
+      note: 'Rate of each open loan at its last mint, weighted by debt. Legend: range average.', m: 'rates',
     };
-    PC.savings = () => seriesChart(st, o);
+    PC.brate = () => seriesChart(st, o);
   }
-  buildLoanCharts(hMargin);
-  // ---- 3. reserve composition
+  // ---- 4. svZCHF: its savings rate (right axis) over the ZCHF deposited in savings
+  {
+    const sv = P.savings, L = P.loans;
+    const series = [
+      { id: 'sv', name: 'svZCHF vault', c: 'var(--s1)', arr: sv.svzchf },
+      { id: 'oth', name: 'Direct savings (all chains)', c: 'color-mix(in srgb,var(--s1) 45%,var(--surface))', arr: sv.other },
+    ];
+    const rate = (id, name, c, arr, dash, width) => ({ id, name, c, dash, width, halo: true, axis: 'right', get: (a, b) => avgRange(arr, a, b), range: (a, b) => avgRange(arr, a, b), fmt: x => pct(x, 2), fmtY: x => pct(x, 1) });
+    const st = makeCard(rHost, 'svz', { aria: 'svZCHF savings rate and savings deposits', modes: false, hidden: ['srate'] });
+    const o = {
+      kind: 'area', areaOpacity: .55, series, title: 'svZCHF savings rate and deposits',
+      get: (se, a, b) => zc(at(se.arr, b), b), range: (se, a, b) => zc(at(se.arr, b), b), fmt: fmtC, totalName: 'Deposited in savings',
+      overlay: [rate('rate', 'svZCHF savings rate', 'var(--s2)', sv.rate || L.srate, null, 2.75), rate('srate', 'All savings, balance-weighted', 'var(--ink-muted)', L.srate, '6 3')],
+      sideGroups: [{ t: () => 'Rate · range average', ids: ['rate', 'srate'] }, { t: () => 'Deposits · ' + fmtDate(S.b), ids: ['sv', 'oth'] }],
+      tipExtra: (a, b) => { const lr = avgRange(L.rate, a, b), sr = avgRange(sv.rate || L.srate, a, b); return `<div class="sep"></div><div class="r"><span>Average loan rate</span><b>${esc(pct(lr, 2))}</b></div><div class="r"><span>Loan rate − svZCHF rate</span><b class="${lr - sr >= 0 ? 'pos' : 'neg'}">${esc(lr == null || sr == null ? '–' : pctS(lr - sr, 2).replace('%', ' pts'))}</b></div>`; },
+      note: 'Rate on the right axis. Areas: ZCHF in the savings modules.', m: 'savings',
+    };
+    PC.svz = () => seriesChart(st, o);
+  }
+}
+function drawOKpis() {
+  const a = S.a, b = S.b, M = P.market, now = M && M.now, ps = M ? pegStats(a, b) : { avg: null };
+  const sup = i => n0(at(P.supply, i));
+  const dep = i => Object.values(P.collateral.usd).reduce((s, x) => s + n0(at(x, i)), 0) * (S.ccy === 'USD' ? 1 : 1 / fxAt(i));
+  const live = b === P.days - 1 && now;
+  const px = live ? now.dex : M ? (mAt(M.pegDex, b) ?? mAt(M.pegDex, b - 1)) : null;
+  $('#okpis').innerHTML =
+    `<div class="kpi"><div class="k">ZCHF price${live ? ' now' : ''}</div><div class="v">${esc(chf4(px))}</div><div class="d">${esc((px != null ? bps(px - 1) + ' from 1 CHF' : '') + (ps.avg == null ? '' : ' · avg. gap ' + Math.round(ps.avg * 1e4) + ' bps in range'))}</div></div>` +
+    kpiHTML('ZCHF supply', zc(sup(b), b), zc(sup(a), a), fmtC, null, a) +
+    kpiHTML('Collateral', dep(b), dep(a), fmtC, 'market value', a) +
+    kpiHTML('Average borrow rate', at(P.loans.rate, b), null, x => pct(x, 2), 'debt-weighted, ' + fmtDate(b), a) +
+    kpiHTML('svZCHF savings rate', at(P.savings.rate || P.loans.srate, b), null, x => pct(x, 2), 'saved ' + fmtC(zc(n0(at(P.savings.svzchf, b)) + n0(at(P.savings.other, b)), b)), a);
+}
+
+// ---------- MARKETS TAB: one row per collateral, its history on click ----------
+function mktRows(b) {
+  return MK.order.map(sym => {
+    const g = MK.by[sym], exps = g.pos.filter(p => { const u = posAt(p, b); return u && u[1] > 0; }).map(expDay).filter(x => x != null);
+    const fut = exps.filter(x => x > b).sort((x, y) => x - y);
+    return { sym, g, dep: g.depAt(b), debt: g.debt[b], cap: g.cap[b], rate: g.rateAt(b), n: g.n[b], exp: fut[0] ?? null, nExp: new Set(fut).size, expired: exps.some(x => x <= b) };
+  }).filter(r => n0(r.dep) >= 100 || r.debt >= 1 || r.cap > 0);
+}
+function drawMarkets() {
+  const b = S.b, tbl = $('#tbl-mkt'), rows = mktRows(b), { k: sk, dir } = MK.sort;
+  const key = { sym: r => r.sym, dep: r => r.dep, debt: r => r.debt, cap: r => r.cap, rate: r => r.rate, exp: r => r.exp };
+  rows.sort((p, q) => sk === 'sym' ? dir * p.sym.localeCompare(q.sym) : dir * ((key[sk](p) ?? (dir < 0 ? -Infinity : Infinity)) - (key[sk](q) ?? (dir < 0 ? -Infinity : Infinity))) || q.debt - p.debt);
+  if (MK.open && !rows.some(r => r.sym === MK.open)) MK.open = null;
+  const th = (k, l, cls = '', t = '') => `<th data-sort="${k}" class="${cls}"${t ? ` title="${esc(t)}"` : ''} ${sk === k ? `aria-sort="${dir < 0 ? 'descending' : 'ascending'}"` : ''}>${esc(l)} <span class="ar">${sk === k ? (dir < 0 ? '▾' : '▴') : '▾'}</span></th>`;
+  let h = `<thead><tr>${th('sym', 'Collateral', 'l')}${th('dep', 'User deposits', '', 'Collateral locked in positions, at market price')}${th('debt', 'Active borrows', '', 'ZCHF owed by open positions')}${th('cap', 'Borrow capacity', '', 'Minting limits of the position families open to new loans')}${th('rate', 'Borrow APR', '', 'Annual rate of the open loans, weighted by debt. Paid upfront at mint.')}${th('exp', 'Expiry', '', 'Next expiry of a position with debt')}</tr></thead><tbody>`;
+  const T = { dep: 0, debt: 0, cap: 0, rn: 0, rd: 0 };
+  rows.forEach(r => {
+    T.dep += n0(r.dep); T.debt += r.debt; T.cap += r.cap; if (r.rate != null) { T.rn += r.rate * r.debt; T.rd += r.debt; }
+    const open = MK.open === r.sym, u = r.cap ? r.debt / r.cap : null;
+    h += `<tr class="row" data-sym="${esc(r.sym)}" aria-expanded="${open}" tabindex="0"><td class="l nm"><div class="vn"><span class="sw" style="--c:${r.g.c}"></span><div><b>${esc(r.sym)}</b><small>${r.n} open loan${r.n === 1 ? '' : 's'}</small></div></div></td>
+      <td>${esc(r.dep == null ? '–' : fmtC(zc(r.dep, b)))}</td><td>${esc(fmtC(zc(r.debt, b)))}</td>
+      <td>${r.cap ? `${esc(fmtC(zc(r.cap, b)))}<div class="ubar" title="${esc(pct(u, 0) + ' of the capacity borrowed')}"><i style="width:${Math.min(100, u * 100).toFixed(1)}%"></i></div>` : '<span class="dim" title="No position family open to new loans">none open</span>'}</td>
+      <td>${esc(r.rate == null ? '–' : pct(r.rate, 2))}</td>
+      <td>${r.exp == null ? (r.expired ? '<span class="neg">expired</span>' : '–') : esc(fmtDate(r.exp)) + (r.nExp > 1 ? `<small>+${r.nExp - 1} later date${r.nExp > 2 ? 's' : ''}</small>` : '')}${r.expired && r.exp != null ? '<small class="neg">some expired</small>' : ''}</td></tr>`;
+    if (open) h += `<tr class="det-row"><td class="det" colspan="6" data-det></td></tr>`;
+  });
+  if (!rows.length) h += `<tr><td class="l dim" colspan="6">No collateral on ${esc(fmtDate(b))}.</td></tr>`;
+  h += `</tbody><tfoot><tr><td class="l">All collaterals</td><td>${esc(fmtC(zc(T.dep, b)))}</td><td>${esc(fmtC(zc(T.debt, b)))}</td><td>${esc(fmtC(zc(T.cap, b)))}</td><td>${esc(T.rd ? pct(T.rn / T.rd, 2) : '–')}</td><td></td></tr></tfoot>`;
+  tbl.innerHTML = h;
+  const det = tbl.querySelector('[data-det]');
+  if (det) { det.appendChild(MK.card.el); PC.mkc(); }
+  $('#mkt-sub').textContent = rows.length + ' collaterals with deposits, debt or open capacity on ' + fmtDate(b) + '.';
+}
+function bindMarkets() {
+  const tbl = $('#tbl-mkt');
+  // one chart card, moved under whichever row is open
+  const st = makeCard(document.createElement('div'), 'mkc', { aria: 'Deposits, borrows and capacity of one collateral', modes: false, steps: true });
+  MK.card = st;
+  const g = () => MK.by[MK.open];
+  const series = [
+    { id: 'dep', name: 'User deposits', c: 'var(--s1)', f: (g, i) => g.depAt(i) },
+    { id: 'debt', name: 'Active borrows', c: 'var(--s4)', f: (g, i) => g.debt[i] },
+    { id: 'cap', name: 'Borrow capacity', c: 'var(--ink-muted)', dash: true, f: (g, i) => g.cap[i] },
+  ];
+  const o = {
+    kind: 'lines', series, title: '', fmt: fmtC,
+    get: (se, a, b) => g() ? zc(se.f(g(), b), b) : null, range: (se, a, b) => g() ? zc(se.f(g(), b), b) : null,
+    overlay: [{ id: 'rate', name: 'Borrow APR (right axis)', c: 'var(--s2)', axis: 'right', dash: '6 3', get: (a, b) => g() ? rateRange(g(), a, b) : null, range: (a, b) => g() ? rateRange(g(), a, b) : null, fmt: x => pct(x, 2), fmtY: x => pct(x, 1) }],
+    tipExtra: (a, b) => { const x = g(); if (!x) return ''; const d = x.debt[b], c = x.cap[b], v = x.depAt(b); return `<div class="sep"></div>` + (c ? `<div class="r"><span>Borrowed / capacity</span><b>${esc(pct(d / c, 0))}</b></div>` : '') + (d && v ? `<div class="r"><span>Deposits / borrows</span><b>${esc(zfmt(v / d, 2))}×</b></div>` : ''); },
+    note: 'Amounts at the end of each interval; APR is the debt-weighted average.', m: 'markets',
+  };
+  PC.mkc = () => { if (!g() || !st.el.isConnected) return; o.title = MK.open + ': deposits, borrows and capacity'; o.first = Math.min(...g().pos.map(p => p.u[0][0])); seriesChart(st, o); };
+  const toggle = tr => { const sym = tr.dataset.sym; MK.open = MK.open === sym ? null : sym; drawMarkets(); };
+  tbl.addEventListener('click', e => {
+    const th = e.target.closest('th[data-sort]');
+    if (th) { const k = th.dataset.sort; MK.sort = { k, dir: MK.sort.k === k ? -MK.sort.dir : (k === 'sym' || k === 'exp' ? 1 : -1) }; drawMarkets(); return; }
+    const tr = e.target.closest('tr.row'); if (tr && !e.target.closest('a')) toggle(tr);
+  });
+  tbl.addEventListener('keydown', e => { const tr = e.target.closest('tr.row'); if (tr && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); toggle(tr); } });
+  MK.open = MK.order[0] || null;
+}
+function drawMkKpis() {
+  const a = S.a, b = S.b, rows = mktRows(b), ra = mktRows(a);
+  const sum = (rs, k) => rs.reduce((s, r) => s + n0(r[k]), 0);
+  const dep = sum(rows, 'dep'), debt = sum(rows, 'debt'), cap = sum(rows, 'cap');
+  $('#mkkpis').innerHTML =
+    kpiHTML('User deposits', zc(dep, b), zc(sum(ra, 'dep'), a), fmtC, 'collateral at market price', a) +
+    kpiHTML('Active borrows', zc(debt, b), zc(sum(ra, 'debt'), a), fmtC, rows.reduce((s, r) => s + r.n, 0) + ' open loans', a) +
+    kpiHTML('Borrow capacity', zc(cap, b), zc(sum(ra, 'cap'), a), fmtC, cap ? pct(debt / cap, 0) + ' used' : '', a) +
+    kpiHTML('Borrow APR', at(P.loans.rate, b), at(P.loans.rate, a), x => pct(x, 2), 'debt-weighted', a);
+}
+
+// ---------- FCS / FPS: where the equity's money comes from and goes ----------
+const ICONS = {
+  hub: '<path d="M3 21h18M5 21V10M19 21V10M9.5 21V10M14.5 21V10M2 10l10-6 10 6"/>',
+  gavel: '<path d="m14 13-7.5 7.5a2.1 2.1 0 0 1-3-3L11 10"/><path d="m16 16 6-6M8 8l6-6M9 7l8 8"/>',
+  users: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 7M21.5 20a6.5 6.5 0 0 0-4-6"/>',
+  gem: '<path d="M6 3h12l4 6-10 12L2 9z"/><path d="M2 9h20M12 21 8 9l4-6 4 6-4 12"/>',
+  pct: '<circle cx="12" cy="12" r="9"/><path d="m9 15 6-6"/><circle cx="9.5" cy="9.5" r=".9"/><circle cx="14.5" cy="14.5" r=".9"/>',
+  warn: '<path d="M12 3 2 20h20z"/><path d="M12 10v4M12 17.5v.01"/>',
+  out: '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5M21 12H9"/>',
+};
+const icon = k => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ICONS[k]}</svg>`;
+function buildEconomics() {
+  const host = $('#econ'); host.innerHTML = '';
+  const el = document.createElement('div'); el.className = 'card chart-card'; el.id = 'pc-econ';
+  el.innerHTML = `<div class="cc-top"><div class="cc-title" data-ctitle></div><div class="cc-tools">${segHTML('data-cap', [['off', 'Revenue only'], ['on', 'With capital flows']], 'off', 'Capital entries and exits')}</div></div>
+    <div class="econ-wrap"><div class="econ" data-econ></div></div>
+    <div class="econ-lg"><span><i style="--c:var(--s3)"></i>Into the equity</span><span><i style="--c:var(--s2)"></i>Out of the equity</span><span>Line width follows the amount, summed over the chart range.</span></div>
+    <p class="cc-note" data-note></p>`;
+  host.appendChild(el);
+  let cap = 'off';
+  el.querySelectorAll('[data-cap] button').forEach(btn => btn.addEventListener('click', () => { cap = btn.dataset.v; el.querySelectorAll('[data-cap] button').forEach(x => x.setAttribute('aria-pressed', x === btn)); PC.econ(); }));
+  // virtual space: x 0..1000 (percent of the width), y in px
+  const H = 580, Y = { src: 52, pin: 190, ctr: 290, pout: 400, dst: 528 };
+  const SRC = [
+    { id: 'hub', x: 180, t: 'Minting Hubs', s: 'Positions V1 · V2', ic: 'hub' },
+    { id: 'auc', x: 500, t: 'Challenges', s: 'Collateral auctions', ic: 'gavel' },
+    { id: 'inv', x: 820, t: 'FPS investors', s: 'Investments · FCS', ic: 'users' },
+  ];
+  const DST = [
+    { id: 'sav', x: 180, t: 'Savers', s: 'Savings modules · svZCHF', ic: 'pct' },
+    { id: 'bad', x: 500, t: 'Bad debt', s: 'Auction shortfalls · minters', ic: 'warn' },
+    { id: 'red', x: 820, t: 'FPS redeemers', s: 'Redemptions', ic: 'out' },
+  ];
+  const IN = [
+    { k: ['interest'], from: 'hub', x: 100, t: 'Borrower interest', tip: 'Interest prepaid at mint for the whole term, and other minting revenue.' },
+    { k: ['fees'], from: 'hub', x: 260, t: 'Proposal fees', tip: '1,000 ZCHF per new position, 1,200 per minter application.' },
+    { k: ['auction'], from: 'auc', x: 500, t: 'Auction gains', tip: 'Collateral sold above the debt: the surplus and the forfeited reserve.' },
+    { k: ['tradefees'], from: 'inv', x: 740, t: 'Entry & exit fees', tip: '0.3% on FPS investments and redemptions, and FCS redemption fees.' },
+    { k: ['inflow'], from: 'inv', x: 900, t: 'Capital entries', tip: 'New investment in FPS.', capital: true },
+  ];
+  const OUT = [
+    { k: ['savings'], to: 'sav', x: 180, t: 'Savings interest', tip: 'Interest paid to savers, booked when they collect it.' },
+    { k: ['liqloss'], to: 'bad', x: 410, t: 'Liquidation losses', tip: 'Auction proceeds below the debt, after the position’s own reserve.' },
+    { k: ['otherloss', 'other'], to: 'bad', x: 590, t: 'Minter & bridge losses', tip: 'A bridged stablecoin losing its peg, or a bad minter.' },
+    { k: ['outflow'], to: 'red', x: 820, t: 'Capital exits', tip: 'FPS redemptions.', capital: true },
+  ];
+  const curve = (x1, y1, x2, y2) => { const m = (y1 + y2) / 2; return `M${x1},${y1} C${x1},${m} ${x2},${m} ${x2},${y2}`; };
+  PC.econ = () => {
+    const box = el.querySelector('[data-econ]'); if (!el.offsetWidth) return;
+    const a = S.a, b = S.b, C = P.fps.comp;
+    const amt = ks => ks.reduce((s, k) => s + (C[k] ? sumC(C[k], a, b) : 0), 0);
+    const ins = IN.filter(f => !f.capital || cap === 'on').map(f => ({ ...f, v: amt(f.k) }));
+    const outs = OUT.filter(f => !f.capital || cap === 'on').map(f => ({ ...f, v: -amt(f.k) }));
+    const all = ins.concat(outs), max = Math.max(1, ...all.map(f => Math.abs(f.v)));
+    const w = v => Math.abs(v) >= 10 ? 1.5 + 5 * Math.sqrt(Math.abs(v) / max) : 1.2;
+    const net = ins.reduce((s, f) => s + f.v, 0) - outs.reduce((s, f) => s + f.v, 0);
+    let p = '', h = '';
+    const path = (d, v, c) => { p += `<path class="fl${Math.abs(v) >= 10 ? '' : ' zero'}" d="${d}" style="stroke:${c};stroke-width:${w(v).toFixed(2)}" vector-effect="non-scaling-stroke"/>`; };
+    const xp = x => (x / 10) + '%';
+    ins.forEach(f => {
+      const s = SRC.find(n => n.id === f.from), c = f.v >= 0 ? 'var(--s3)' : 'var(--s2)';
+      path(curve(s.x, Y.src + 30, f.x, Y.pin - 14), f.v, c); path(curve(f.x, Y.pin + 14, 500, Y.ctr - 36), f.v, c);
+      h += `<div class="pl${Math.abs(f.v) >= 10 ? '' : ' zero'}" style="left:${xp(f.x)};top:${Y.pin}px" title="${esc(f.tip)}">${esc(f.t)}<small>${esc(fmtS(f.v))}</small></div>`;
+    });
+    outs.forEach(f => {
+      const d = DST.find(n => n.id === f.to), c = f.v >= 0 ? 'var(--s2)' : 'var(--s3)';
+      path(curve(500, Y.ctr + 36, f.x, Y.pout - 14), f.v, c); path(curve(f.x, Y.pout + 14, d.x, Y.dst - 30), f.v, c);
+      h += `<div class="pl${Math.abs(f.v) >= 10 ? '' : ' zero'}" style="left:${xp(f.x)};top:${Y.pout}px" title="${esc(f.tip)}">${esc(f.t)}<small>${esc(fmtS(-f.v))}</small></div>`;
+    });
+    const node = (n, y, c) => { const on = all.some(f => (f.from || f.to) === n.id && Math.abs(f.v) >= 10); return `<div class="nd${on ? '' : ' off'}" style="left:${xp(n.x)};top:${y}px;--c:${c}"><span class="ic">${icon(n.ic)}</span><div><b>${esc(n.t)}</b><span>${esc(n.s)}</span></div></div>`; };
+    h += SRC.map(n => node(n, Y.src, 'var(--s1)')).join('') + DST.map(n => node(n, Y.dst, 'var(--s2)')).join('');
+    h += `<div class="nd ctr" style="left:50%;top:${Y.ctr}px;--c:var(--s3)"><span class="ic">${icon('gem')}</span><div><b>Equity · ${esc(fmtC(zc(at(P.fps.equity, b), b)))}</b><span>FPS holders, at ${esc(fmtDate(b))}</span><span class="net ${net >= 0 ? 'pos' : 'neg'}">Net in range ${esc(fmtS(net))}</span></div></div>`;
+    box.innerHTML = `<svg viewBox="0 0 1000 ${H}" preserveAspectRatio="none" aria-hidden="true">${p}</svg>` + h;
+    el.querySelector('[data-ctitle]').textContent = 'Equity gains and losses · ' + fmtDate(a) + ' – ' + fmtDate(b);
+    box.setAttribute('role', 'img'); box.setAttribute('aria-label', 'Into the equity: ' + ins.map(f => f.t + ' ' + fmtC(f.v)).join(', ') + '. Out of it: ' + outs.map(f => f.t + ' ' + fmtC(f.v)).join(', ') + '.');
+    setNote(el.querySelector('[data-note]'), 'Booked amounts, as the Equity contract records them: the same items as the FPS chart below.', 'economics');
+  };
+  new ResizeObserver(() => PC.econ()).observe(el);
+}
+
+// ---------- reserve composition (FCS / FPS tab) ----------
+function buildReserve() {
+  const host = $('#reserve-chart'); host.innerHTML = '';
+  const supAt = i => at(P.supply, i);
   {
     const r = P.reserve, colls = Object.keys(r.minter).filter(k => k !== 'Other');
     const series = [{ id: 'equity', name: 'Equity (FPS holders)', c: 'var(--s1)', arr: r.equity }]
       .concat(colls.slice(0, 6).map((k, j) => ({ id: 'm-' + k, name: 'Minter reserve · ' + k, c: `var(--s${j + 2})`, arr: r.minter[k] })));
     const restK = colls.slice(6).concat(r.minter.Other ? ['Other'] : []);
     if (restK.length) series.push({ id: 'm-other', name: 'Minter reserve · other collaterals', c: 'var(--s0)', arr: Array.from({length: P.days}, (_, i) => restK.reduce((s, k) => s + n0(r.minter[k][i]), 0)) });
-    const st = makeCard(hPair2, 'reserve', { aria: 'Reserve composition' });
+    const st = makeCard(host, 'reserve', { aria: 'Reserve composition' });
     const o = {
       kind: 'area', series, title: 'Reserve composition', relTitle: 'Reserve composition, share',
       get: (se, a, b) => zc(stockAt(se.arr, b), b), range: (se, a, b) => zc(stockAt(se.arr, b), b), fmt: fmtC,
@@ -1445,7 +1807,6 @@ function buildZchfCharts() {
     };
     PC.reserve = () => seriesChart(st, o);
   }
-  buildDebtByCollateral(hPair2);
 }
 
 // ---------- P&L chart (positive / negative stacked bars + net line, axis break for outliers) ----------
@@ -2139,42 +2500,20 @@ const depthSum = (side, i) => { let s = 0, n = 0; for (const h of Object.values(
 
 function buildMarket() {
   const M = P.market; if (!M) return;
-  // ---- 1. price in CHF: market price and Kraken's ZCHF/CHF book
-  {
-    const host = $('#peg-chart'); host.innerHTML = '';
-    const series = [
-      { id: 'dex', name: 'Market price (DefiLlama × USD/CHF)', c: 'var(--s1)', arr: M.pegDex },
-      { id: 'cex', name: 'Kraken ZCHF/CHF', c: 'var(--s3)', arr: M.pegCex },
-    ];
-    const st = makeCard(host, 'peg', { aria: 'ZCHF price in Swiss francs', modes: false, steps: true });
-    const o = {
-      kind: 'lines', tight: true, first: M.first, series, title: 'ZCHF price in CHF, {unit} average',
-      get: (se, a, b) => { let s = 0, n = 0; for (let i = a; i <= b; i++) { const x = mAt(se.arr, i); if (x != null) { s += x; n++; } } return n ? s / n : null; },
-      range: (se, a, b) => { let s = 0, n = 0; for (let i = a; i <= b; i++) { const x = mAt(se.arr, i); if (x != null) { s += Math.abs(x - 1); n++; } } return n ? s / n : null; },
-      fmt: x => x == null ? '–' : x < .5 ? Math.round(x * 1e4) + ' bps avg. gap' : chf4(x), fmtY: x => x.toFixed(3),
-      overlay: [{ id: 'par', name: '1 CHF', c: 'var(--ink-muted)', dash: '4 4', width: 1.25, get: () => 1, range: () => 1, fmt: () => 'par' }],
-      tipExtra: (a, b) => {
-        let lo = null, hi = null; for (let i = a; i <= b; i++) { const x = mAt(M.pegDex, i); if (x != null) { lo = lo == null ? x : Math.min(lo, x); hi = hi == null ? x : Math.max(hi, x); } }
-        const d = o.get(series[0], a, b);
-        return `<div class="sep"></div><div class="r"><span>Gap to 1 CHF</span><b>${esc(bps(d == null ? null : d - 1))}</b></div>` + (a !== b && lo != null ? `<div class="r"><span>Daily low – high</span><b>${esc(lo.toFixed(4) + ' – ' + hi.toFixed(4))}</b></div>` : '');
-      },
-      note: 'Daily price near 00:00 UTC. Legend: average gap to 1 CHF over the range.', m: 'peg',
-    };
-    PC.peg = () => seriesChart(st, o);
-  }
   // ---- 2. trading volume, stacked by venue type
   {
     const host = $('#vol-chart'); host.innerHTML = '';
     const groups = DEX_GROUPS.map(([g]) => g).filter(g => V.some(v => v.cat === 'dex' && dexGroup(v) === g));
     const series = groups.map((g, j) => ({ id: 'g-' + g, name: g + (g === 'Other DEX' ? '' : ' pools'), c: `var(--s${j + 1})`, f: i => dexVolAt(i, g) }))
       .concat([{ id: 'kraken', name: 'Kraken (ZCHF/CHF and ZCHF/USD)', c: 'var(--s7)', f: cexVolAt }]);
+    // also on the Venues tab's Exchanges list
     const st = makeCard(host, 'mvol', { aria: 'ZCHF trading volume', steps: true });
     const o = {
       kind: 'bars', series, title: 'ZCHF trading volume, {unit}', relTitle: 'Trading volume, share by venue type',
       get: (se, a, b) => { let s = 0; for (let i = a; i <= b; i++) s += n0(se.f(i)); return s; },
       range: (se, a, b) => { let s = 0; for (let i = a; i <= b; i++) s += n0(se.f(i)); return s; }, fmt: fmtC,
       total: { label: () => 'Traded in range', value: (rel, t) => fmtC(t) },
-      note: 'DEX volume from GeckoTerminal, Kraken from its daily candles (from Oct 2026).', m: 'mvolume',
+      note: 'All DEX pools and Kraken, whatever is ticked above. Kraken from 8 Oct 2026.', m: 'mvolume',
     };
     PC.mvol = () => seriesChart(st, o);
   }
@@ -2209,16 +2548,15 @@ function buildMarket() {
     }
   }
 }
-function drawMKpis() {
-  const a = S.a, b = S.b, M = P.market, ps = pegStats(a, b), now = M.now;
-  let dex = 0, cex = 0; for (let i = a; i <= b; i++) { dex += dexVolAt(i); cex += n0(cexVolAt(i)); }
-  const d1 = M.depth ? M.depth.reduce((t, r) => t + Math.abs(n0(r.sell)), 0) : null, b1 = M.depth ? M.depth.reduce((t, r) => t + Math.abs(n0(r.buy)), 0) : null;
-  const box = (label, v, d, cls = '') => `<div class="kpi"><div class="k">${esc(label)}</div><div class="v ${cls}">${esc(v)}</div><div class="d">${esc(d)}</div></div>`;
-  $('#mkpis').innerHTML =
-    box('ZCHF price now', now ? chf4(now.dex) : '–', now ? bps(now.dex - 1) + ' from 1 CHF · 100 ZCHF sold on Ethereum' : 'no live quote') +
-    box('Average gap to 1 CHF', ps.avg == null ? '–' : Math.round(ps.avg * 1e4) + ' bps', ps.n ? ps.out + ' of ' + ps.n + ' days more than 0.5% away, in range' : 'no price in range') +
-    box('Traded in range', fmtC(dex + cex), 'DEX ' + fmtC(dex) + ' · Kraken ' + fmtC(cex)) +
-    box('Sellable at 1% impact', d1 == null ? '–' : zfmt(d1, 0) + ' ZCHF', b1 == null ? '' : 'buy side ' + zfmt(b1, 0) + ' ZCHF · today, all chains');
+// Kraken pairs as venues of the Exchanges list: daily volume in ZCHF, stored in USD like every venue series
+function cexVenues() {
+  const M = P.market; if (!M || !M.volChf || !D.fx.zchfUsd.length) return [];
+  return [['kraken-zchfchf', 'Kraken ZCHF/CHF', M.volChf, 'https://pro.kraken.com/app/trade/zchf-chf'], ['kraken-zchfusd', 'Kraken ZCHF/USD', M.volUsd, 'https://pro.kraken.com/app/trade/zchf-usd']].map(([id, name, arr, url]) => {
+    const j = (arr || []).findIndex(x => x != null && x > 0); if (j < 0) return null;
+    const first = M.first + j, vol = [];
+    for (let i = first; i < D.days; i++) { const x = mAt(arr, i); vol.push(x == null ? 0 : x * D.fx.zchfUsd[i]); }
+    return { id, name, proto: 'Kraken', chainName: 'Kraken', cat: 'cex', url, first, series: { vol }, current: {}, note: 'Daily volume from Kraken\'s daily candles, in ZCHF.' };
+  }).filter(Boolean);
 }
 
 // ---------- KPIs of the Liquidations and FCS / FPS tabs ----------
@@ -2251,37 +2589,19 @@ function drawFKpis() {
     `<div class="kpi"><div class="k">FCS on DEXes vs contract</div><div class="v ${g == null ? '' : g >= 0 ? 'up' : 'down'}">${esc(g == null ? '–' : pctS(g, 1))}</div><div class="d">${esc(g == null ? 'no DEX price on ' + fmtDate(b) : 'average of the Uniswap pools on ' + fmtDate(b))}</div></div>`;
 }
 
-// ---------- protocol KPIs ----------
-function drawPKpis() {
-  const a = S.a, b = S.b;
-  const sup = i => n0(at(P.supply, i));
-  const sav = i => n0(at(P.savings.svzchf, i)) + n0(at(P.savings.other, i));
-  const dep = i => Object.values(P.collateral.usd).reduce((s, x) => s + n0(at(x, i)), 0) * (S.ccy === 'USD' ? 1 : 1 / fxAt(i));
-  const res = i => n0(at(P.reserve.equity, i)) + Object.values(P.reserve.minter).reduce((s, x) => s + n0(at(x, i)), 0);
-  const k = (label, now, then, fmtV, note) => {
-    let d = '';
-    if (now != null && then) { const ch = now / then - 1; d = `<span class="${ch >= 0 ? 'up' : 'down'}">${ch >= 0 ? '▲' : '▼'} ${Math.abs(ch * 100).toFixed(1)}%</span> since ${esc(fmtDate(a))}`; }
-    if (note) d += (d ? ' · ' : '') + esc(note);
-    return `<div class="kpi"><div class="k">${esc(label)}</div><div class="v">${esc(fmtV(now))}</div><div class="d">${d}</div></div>`;
-  };
-  const fc = (i) => zc(1, i);
-  $('#pkpis').innerHTML =
-    k('Total deposits', dep(b), dep(a), fmtC, 'collateral in positions') +
-    k('ZCHF supply', sup(b) * fc(b), sup(a) * fc(a), fmtC) +
-    k('Reserve', res(b) * fc(b), res(a) * fc(a), fmtC, 'equity ' + fmtC(zc(at(P.reserve.equity, b), b))) +
-    k('FPS price', at(P.fps.price, b), at(P.fps.price, a), x => x == null ? '–' : zfmt(x, 2) + ' ZCHF');
-}
-const curTab = () => ['venues', 'protocol', 'market', 'liq', 'fcs', 'method'].find(t => !$('#tab-' + t).hidden) || 'venues';
+const curTab = () => ['overview', 'markets', 'venues', 'liq', 'fcs', 'method'].find(t => !$('#tab-' + t).hidden) || 'overview';
 function renderProtocol() {
   if (!P) return;
   const t = curTab();
-  if (t === 'protocol') drawPKpis(); else if (t === 'market') { if (P.market) drawMKpis(); } else if (t === 'liq') { drawLKpis(); drawLiq(); } else if (t === 'fcs') drawFKpis();
+  if (t === 'overview') drawOKpis(); else if (t === 'markets') { drawMkKpis(); drawMarkets(); } else if (t === 'liq') { drawLKpis(); drawLiq(); } else if (t === 'fcs') drawFKpis();
   for (const id in PC) PC[id]();                 // charts of hidden tabs have no width and return at once
 }
 function initProtocol(data) {
   P = data;
   document.querySelectorAll('[data-pwait]').forEach(x => x.hidden = true); document.querySelectorAll('[data-pbody]').forEach(x => x.hidden = false);
-  buildZchfCharts(); buildMarket(); buildRiskCharts(); buildPL(); buildFcsDex(); bindLiq();
+  buildMarketSeries(); buildOverview(); bindMarkets(); buildDebtByCollateral($('#dbc-host')); buildMarket(); buildRiskCharts();
+  buildEconomics(); buildPL(); buildLoanCharts($('#margin-chart')); buildReserve(); buildFcsDex(); bindLiq();
+  V.push(...cexVenues());
   // Methodology 2.1: current base rate of new loans and the day it took that value
   const mb = document.querySelector('[data-mv="base"]'), last = P.days - 1, br = at(P.loans.base, last);
   if (mb && br != null) { const d = sinceDay(P.loans.base, last); mb.textContent = pct(br, 2) + (d != null ? ' since ' + fmtDate(d) : ' today'); }
@@ -2289,17 +2609,18 @@ function initProtocol(data) {
 
 // ---------- tabs ----------
 const TAB_TEXT = {
+  overview: ['Frankencoin overview', 'Price, supply and rates of ZCHF. Daily since launch on 28 Oct 2023, all chains summed.'],
+  markets: ['Collateral markets', 'Every collateral the Minting Hubs accept: deposits, loans, capacity, rates and expiry.'],
   venues: ['ZCHF venues', null],
-  protocol: ['Frankencoin protocol', 'Daily since launch on 28 Oct 2023, all chains summed.'],
-  market: ['ZCHF market', 'Price against the Swiss franc, trading volume, and how much can be traded before the price moves.'],
   liq: ['Liquidations', 'Open positions at the end of the chart range, and every challenge since launch on 28 Oct 2023.'],
-  fcs: ['FPS and FCS', 'FPS and FCS value, FCS DEX prices vs the contract, cost of buying FCS.'],
+  fcs: ['FPS and FCS', 'Where the equity’s money comes from, FPS and FCS value, interest margin, reserve, FCS on DEXes.'],
   method: ['Methodology', 'How each figure is computed, and from which data.'],
 };
-const TAB_HASH = { venues: 'venues', protocol: 'protocol', market: 'market', liq: 'liquidations', fcs: 'fcs', method: 'methodology' };
-const TAB_NAME = { venues: 'Venues', protocol: 'Protocol', market: 'Market', liq: 'Liquidations', fcs: 'FCS / FPS' };
+const TAB_HASH = { overview: 'overview', markets: 'markets', venues: 'venues', liq: 'liquidations', fcs: 'fcs', method: 'methodology' };
+const TAB_NAME = { overview: 'Overview', markets: 'Markets', venues: 'Venues', liq: 'Liquidations', fcs: 'FCS / FPS' };
+const OLD_HASH = { '#protocol': 'overview', '#market': 'overview' };          // links to the tabs of the previous layout
 const mSec = h => /^#m-[a-z0-9-]+$/.test(h) && document.getElementById(h.slice(1)) ? h.slice(1) : null;   // a Methodology section id
-const tabOfHash = h => mSec(h) ? 'method' : Object.keys(TAB_HASH).find(t => '#' + TAB_HASH[t] === h) || null;
+const tabOfHash = h => mSec(h) ? 'method' : OLD_HASH[h] || Object.keys(TAB_HASH).find(t => '#' + TAB_HASH[t] === h) || null;
 let venueLede = '', tabNow = null, backTo = null;
 function setTab(t, sec) {
   if (t !== tabNow && !sec) { backTo = null; $('#m-back').hidden = true; }
@@ -2366,7 +2687,7 @@ Promise.allSettled([getJSON('data.json'), getJSON('protocol.json')]).then(([dv, 
   let a = D.days - 365, b = D.days - 1, p = '365';
   try { const r = JSON.parse(localStorage.getItem('zchf-venues-range') || 'null'); if (r) { p = r.preset; if (p === 'custom') { a = idxOf(r.a); b = idxOf(r.b); } else if (p === 'all') a = 0; else a = b - (+p) + 1; } } catch (e) {}
   let tab = tabOfHash(location.hash);
-  if (!tab) try { const t = localStorage.getItem('zchf-tab'); tab = TAB_HASH[t] ? t : 'venues'; } catch (e) { tab = 'venues'; }
+  if (!tab) try { const t = localStorage.getItem('zchf-tab'); tab = TAB_HASH[t] ? t : 'overview'; } catch (e) { tab = 'overview'; }
   const sec = mSec(location.hash);
   if (sec) openMethod(sec.slice(2)); else setTab(tab);
   setRange(a, b, p);

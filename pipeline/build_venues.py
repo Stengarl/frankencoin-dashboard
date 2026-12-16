@@ -567,6 +567,7 @@ for v in DEX:
     v['feeTier'] = fee
     est = False
     reward = blank()
+    zb = None                          # ZCHF held by the pool (token units), when its transfers can be read
     # ---- TVL
     if v['chain'] == 1 and v.get('llama') and v.get('tvl') is None:
         v['tvl'] = 'balances'          # mainnet: exact rebuild from transfers beats DefiLlama's gappy series
@@ -666,7 +667,10 @@ for v in DEX:
         cur['incApr'] = (inc[N - 1] or 0) * 365 / t_now
     v['campaigns'] = camps
     v['lpShare'] = lp_share
-    mk(v, 'dex', dict(tvl=tvl, vol=vol, fees=zero_after(fees, first) if fee else fees, inc=zero_after(inc, first)), cur, est=est, first=first)
+    ser = dict(tvl=tvl, vol=vol, fees=zero_after(fees, first) if fee else fees, inc=zero_after(inc, first))
+    if zb is not None:
+        ser['zbal'] = mul(zb, ZCHF_USD)                          # USD value of the ZCHF side, like every other money series
+    mk(v, 'dex', ser, cur, est=est, first=first)
     log(f"  {v['id']:16s} tvl now {round(tvl[N-1] or 0):>10,} first {DAYS[first]} {'est' if est else ''}")
 
 # ---------------------------------------------------------------- lending

@@ -12,10 +12,11 @@ All tabs share one chart range (1M, 3M, 6M, 1Y, All or custom dates) and a CHF /
 
 | Tab | What it shows |
 |---|---|
-| **Venues** | DEX pools, lending markets and vaults that hold ZCHF: TVL, revenue, APR over the range and APR today. You pick the category (DEX, Lending, Vaults), the metric, and which venues are stacked in the chart. |
-| **Protocol** | ZCHF supply and collateral by token, savings against loans (balances and rates), where the interest goes (booked and accrued), the reserve, and debt by collateral compared with equity. |
+| **Overview** | ZCHF price in CHF and in USD, supply and the collateral behind it by token, borrow rate history by collateral, and the svZCHF savings rate with the ZCHF in savings. |
+| **Markets** | One row per collateral the Minting Hubs accept: user deposits, active borrows, borrow capacity, borrow APR and next expiry. Click a row for its history. Below, debt by collateral compared with the equity. |
+| **Venues** | Two groups: trading (DEX pools, exchanges such as Kraken) and lending (lending markets, vaults). TVL, ZCHF balance, volume, revenue, APR over the range and APR today, shown per venue, per platform or as a total. Trading volume and depth sit under the trading lists. |
 | **Liquidations** | Open debt by distance to its liquidation price and by expiry month, collateral with little or no DEX market, and the full history of challenges. |
-| **FCS / FPS** | Profit and loss of the equity behind FPS, item by item. Holder return split into return on equity and curve effect, with a second return on equity that spreads prepaid interest over each loan's term. FCS price on DEXes against the contract price, and the cost of buying FCS. |
+| **FCS / FPS** | A flow diagram of where the equity's gains come from and where its losses go. Profit and loss of the equity behind FPS, item by item, loan interest against savings interest (booked and accrued), and the reserve. Holder return split into return on equity and curve effect, with a second return on equity that spreads prepaid interest over each loan's term. FCS price on DEXes against the contract price, and the cost of buying FCS. |
 | **Methodology** | Definitions, how each figure is computed, data sources and known gaps. |
 
 Chains are always summed, never shown one by one.
@@ -26,10 +27,10 @@ The page cannot call outside servers, so nothing is live. Two Python scripts rea
 
 ```
 Frankencoin API, Ponder indexer, DefiLlama, GeckoTerminal,
-Curve, Morpho, Merkl, KyberSwap, Blockscout
+Curve, Morpho, Merkl, Kraken, KyberSwap, Blockscout
         │
         ├── pipeline/build_venues.py    →  dashboard/data.json      (Venues)
-        └── pipeline/build_protocol.py  →  dashboard/protocol.json  (Protocol, Liquidations, FCS / FPS)
+        └── pipeline/build_protocol.py  →  dashboard/protocol.json  (Overview, Markets, Liquidations, FCS / FPS, Kraken)
                                                     │
                                            dashboard/index.html
 ```
