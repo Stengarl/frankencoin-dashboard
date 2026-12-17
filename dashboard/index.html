@@ -318,18 +318,18 @@ tfoot td{font-weight:600;border-top:1px solid var(--border-strong);border-bottom
 .mk td.det .chart-card{margin:12px;border-color:var(--border-strong)}
 /* equity economics flow */
 .econ-wrap{overflow-x:auto;margin-top:12px}
-.econ{position:relative;height:580px;min-width:860px;border-radius:12px;background-color:var(--surface);background-image:radial-gradient(var(--baseline) 1px,transparent 1.2px);background-size:18px 18px;border:1px dashed var(--border)}
+.econ{position:relative;height:580px;transition:height .2s;min-width:860px;border-radius:12px;background-color:var(--surface);background-image:radial-gradient(var(--baseline) 1px,transparent 1.2px);background-size:18px 18px;border:1px dashed var(--border)}
 .econ>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
-.econ .fl{fill:none;stroke-dasharray:5 5;stroke-linecap:round;animation:econ-dash 1.1s linear infinite}
+.econ .fl{fill:none;stroke-dasharray:5 5;stroke-linecap:round;animation:econ-dash .9s linear infinite}
 .econ .fl.zero{stroke:var(--baseline)!important;stroke-dasharray:2 5;animation:none}
-@keyframes econ-dash{to{stroke-dashoffset:-20}}
+@keyframes econ-dash{to{stroke-dashoffset:calc(-1 * var(--per,10px))}}
 .econ .nd{position:absolute;transform:translate(-50%,-50%);display:flex;align-items:center;gap:11px;width:230px;padding:10px 12px;background:var(--surface);border:1px solid var(--border-strong);border-radius:10px;box-shadow:0 2px 6px rgba(23,22,15,.06)}
 .econ .nd.off{opacity:.4}
 .econ .nd .ic{width:38px;height:38px;border-radius:8px;display:flex;align-items:center;justify-content:center;flex:none;background:color-mix(in srgb,var(--c) 15%,var(--surface));color:var(--c)}
 .econ .nd .ic svg{width:19px;height:19px}
 .econ .nd b{display:block;font-weight:600;font-size:13.5px;line-height:1.25}
 .econ .nd span{display:block;font-size:12px;color:var(--ink-muted);line-height:1.3}
-.econ .nd.ctr{width:280px;border-color:var(--c)}
+.econ .nd.ctr{width:280px;border-color:var(--c);border-width:2px;box-shadow:0 0 0 4px color-mix(in srgb,var(--c) 14%,transparent)}
 .econ .nd.ctr .net{font-weight:600;color:var(--ink)}
 .econ .pl{position:absolute;transform:translate(-50%,-50%);padding:4px 9px;border-radius:6px;background:var(--surface-2);border:1px solid var(--border);font-size:12px;font-weight:600;white-space:nowrap;text-align:center;line-height:1.3;cursor:help}
 .econ .pl small{display:block;font-weight:500;color:var(--ink-2);font-size:11.5px}
@@ -382,7 +382,7 @@ tfoot td{font-weight:600;border-top:1px solid var(--border-strong);border-bottom
       </section>
       <section id="sec-rates">
         <div class="sec-head"><h2>Rates</h2><p>What borrowers pay, by collateral, and what svZCHF holders earn.</p></div>
-        <div id="rate-charts"></div>
+        <div class="pair" id="rate-charts"></div>
       </section>
       <p class="cc-note">Sources: <a href="https://api.frankencoin.com" target="_blank" rel="noopener">Frankencoin API</a> and <a href="https://ponder.frankencoin.com" target="_blank" rel="noopener">Ponder indexer</a> (supply, savings, positions), <a href="https://defillama.com/protocol/frankencoin" target="_blank" rel="noopener">DefiLlama</a> (collateral history, ZCHF in USD), <a href="https://www.kraken.com" target="_blank" rel="noopener">Kraken</a> (USD/CHF, ZCHF/CHF, ZCHF/USD).</p>
     </div>
@@ -441,22 +441,21 @@ tfoot td{font-weight:600;border-top:1px solid var(--border-strong);border-bottom
         <div class="sec-head"><h2>Where the equity's money comes from and goes</h2><p>Every gain and loss of the Equity contract over the chart range, by source.</p></div>
         <div id="econ"></div>
       </section>
-      <section id="sec-fps">
-        <div class="sec-head"><h2>Frankencoin Pool Share (FPS)</h2><p>Every inflow and outflow of the Equity contract, which backs FPS. FPS price = 3 × equity / supply.</p></div>
-        <div id="fps-chart"></div>
-      </section>
       <section id="sec-interest">
         <div class="sec-head"><h2>Loan interest vs savings interest</h2><p>What borrowers pay against what savers receive. The difference stays with the equity.</p></div>
         <div id="margin-chart"></div>
       </section>
-      <section id="sec-reserve">
-        <div class="sec-head"><h2>Reserve</h2><p>The ZCHF held by the Equity contract: the equity of FPS holders and the minter reserves of open loans.</p></div>
-        <div id="reserve-chart"></div>
+      <section id="sec-fps">
+        <div class="sec-head"><h2>Frankencoin Pool Share (FPS)</h2><p>Every inflow and outflow of the Equity contract, which backs FPS. FPS price = 3 × equity / supply.</p></div>
+        <div id="fps-chart"></div>
       </section>
       <section id="sec-fcs">
         <div class="sec-head"><h2>Frankencoin Shares (FCS)</h2><p>FCS wraps FPS 1:1 on mainnet. FCS assets = equity × FCS supply / FPS supply.</p></div>
         <div id="fcs-chart"></div>
-        <div id="fcs-dex"></div>
+      </section>
+      <section id="sec-fcsdex">
+        <div class="sec-head"><h2>FCS on DEXes</h2><p>The price of FCS in DEX pools against the contract, and what a purchase costs on each side.</p></div>
+        <div class="pair" id="fcs-dex"></div>
       </section>
     </div>
   </div>
@@ -555,7 +554,7 @@ tfoot td{font-weight:600;border-top:1px solid var(--border-strong);border-bottom
             <tr><td>Borrow APR</td><td>Debt-weighted rate of the open loans (1.4). It is paid at mint for the whole term and does not compound, hence APR rather than APY.</td></tr>
             <tr><td>Expiry</td><td>Next expiry among positions that still owe ZCHF, with the number of later dates under it. "Expired" means debt still open past its expiry.</td></tr>
           </tbody></table></div>
-        <p>The bar under the capacity is borrows / capacity. Borrows can go past capacity when a family expires with loans still open, since expired families no longer count. Deposits are summed from positions, so the total can differ a little from the collateral chart of the Overview, which comes from DefiLlama. Clicking a row draws the same figures over time, with the borrow APR on the right axis.</p>
+        <p>The bar under the capacity is borrows / capacity. Borrows can go past capacity when a family expires with loans still open, since expired families no longer count. Deposits are summed from positions, so the total can differ a little from the collateral chart of the Overview, which comes from DefiLlama. Clicking a row opens two charts of that collateral over time: deposits, borrows and capacity (dotted) on the left, borrow APR on the right.</p>
       </section>
 
       <section class="m-sec" id="m-collateral" aria-labelledby="m-collateral-h">
@@ -679,13 +678,13 @@ tfoot td{font-weight:600;border-top:1px solid var(--border-strong);border-bottom
       </section>
 
       <!-- Part 5 -->
-      <header class="m-band"><div><h2><small>Part 5</small>FCS / FPS</h2><p>What moved the equity, what holders earned, the interest margin, the reserve, and FCS on DEXes.</p></div><button type="button" data-goto="fcs">Open FCS / FPS</button></header>
+      <header class="m-band"><div><h2><small>Part 5</small>FCS / FPS</h2><p>What moved the equity, the interest margin, what holders earned, and FCS on DEXes.</p></div><button type="button" data-goto="fcs">Open FCS / FPS</button></header>
 
       <section class="m-sec" id="m-economics" aria-labelledby="m-economics-h">
         <small>5.1 · Gains and losses diagram</small>
         <h3 id="m-economics-h">Every ZCHF that enters or leaves the equity, by where it comes from</h3>
         <p>The diagram sums the items of the FPS chart (5.5) over the chart range and shows where each one comes from and where it goes. In: borrower interest and proposal fees from the Minting Hubs, auction gains from challenges, and the 0.3% entry and exit fees paid by FPS investors. Out: savings interest to savers, liquidation losses and minter or bridge losses as bad debt, and redemptions.</p>
-        <p>Amounts are booked, as the Equity contract records them, so a loan's interest shows in full on the day it was minted (5.6). Capital entries and exits are hidden by default: they change who owns the equity, not what it earns. An item that ran the other way over the range is drawn in the other colour. Line width grows with the square root of the amount, so small items stay visible.</p>
+        <p>Amounts are booked, as the Equity contract records them, so a loan's interest shows in full on the day it was minted (5.6). Revenues shows only what came in, Expenses only what went out, and Net (the default) both, with their difference on the Equity card. That card turns orange when the figure it shows is negative. Capital entries and exits are hidden by default: they change who owns the equity, not what it earns. An item that ran the other way over the range is drawn in the other colour. Line width is proportional to the amount: the largest item in view gets the widest line.</p>
       </section>
 
       <section class="m-sec" id="m-fps-price" aria-labelledby="m-fps-price-h">
@@ -766,7 +765,7 @@ new supply = supply × (new equity / equity)^(1/3)</code>
       <section class="m-sec" id="m-reserve" aria-labelledby="m-reserve-h">
         <small>5.7 · Reserve and losses</small>
         <h3 id="m-reserve-h">A loss hits the position's own reserve first, then the equity</h3>
-        <p>The reserve is all the ZCHF held by the Equity contract. The minter reserves are the per-loan deposits (minted × reserve contribution), grouped by collateral in the reserve chart of the FCS / FPS tab and rebuilt from every minting update; the rebuild matches the live figure. Equity is the rest and belongs to FPS holders. When an auction sells collateral for less than the debt, the shortfall is covered in this order:</p>
+        <p>The reserve is all the ZCHF held by the Equity contract. The minter reserves are the per-loan deposits (minted × reserve contribution), rebuilt from every minting update; the rebuild matches the live figure. Equity is the rest and belongs to FPS holders. When an auction sells collateral for less than the debt, the shortfall is covered in this order:</p>
         <figure class="m-fig">
           <svg viewBox="0 0 760 92" role="img" aria-label="A shortfall is covered first by the position's own minter reserve, then by the equity, then by all other minter reserves pro rata.">
             <defs><marker id="mk3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
@@ -1670,23 +1669,31 @@ function drawMarkets() {
 }
 function bindMarkets() {
   const tbl = $('#tbl-mkt');
-  // one chart card, moved under whichever row is open
-  const st = makeCard(document.createElement('div'), 'mkc', { aria: 'Deposits, borrows and capacity of one collateral', modes: false, steps: true });
-  MK.card = st;
+  // two chart cards side by side, moved under whichever row is open
+  const wrap = document.createElement('div'); wrap.className = 'pair';
+  const st = makeCard(wrap, 'mkc', { aria: 'Deposits, borrows and capacity of one collateral', modes: false, steps: true });
+  const sr = makeCard(wrap, 'mkr', { aria: 'Borrow APR of one collateral', modes: false, steps: true });
+  MK.card = { el: wrap };
   const g = () => MK.by[MK.open];
   const series = [
     { id: 'dep', name: 'User deposits', c: 'var(--s1)', f: (g, i) => g.depAt(i) },
     { id: 'debt', name: 'Active borrows', c: 'var(--s4)', f: (g, i) => g.debt[i] },
-    { id: 'cap', name: 'Borrow capacity', c: 'var(--ink-muted)', dash: true, f: (g, i) => g.cap[i] },
+    { id: 'cap', name: 'Borrow capacity', c: 'var(--s4)', dash: true, f: (g, i) => g.cap[i] },
   ];
   const o = {
     kind: 'lines', series, title: '', fmt: fmtC,
     get: (se, a, b) => g() ? zc(se.f(g(), b), b) : null, range: (se, a, b) => g() ? zc(se.f(g(), b), b) : null,
-    overlay: [{ id: 'rate', name: 'Borrow APR (right axis)', c: 'var(--s2)', axis: 'right', dash: '6 3', get: (a, b) => g() ? rateRange(g(), a, b) : null, range: (a, b) => g() ? rateRange(g(), a, b) : null, fmt: x => pct(x, 2), fmtY: x => pct(x, 1) }],
     tipExtra: (a, b) => { const x = g(); if (!x) return ''; const d = x.debt[b], c = x.cap[b], v = x.depAt(b); return `<div class="sep"></div>` + (c ? `<div class="r"><span>Borrowed / capacity</span><b>${esc(pct(d / c, 0))}</b></div>` : '') + (d && v ? `<div class="r"><span>Deposits / borrows</span><b>${esc(zfmt(v / d, 2))}×</b></div>` : ''); },
-    note: 'Amounts at the end of each interval; APR is the debt-weighted average.', m: 'markets',
+    note: 'Amounts at the end of each interval. Dotted: borrow capacity.', m: 'markets',
   };
-  PC.mkc = () => { if (!g() || !st.el.isConnected) return; o.title = MK.open + ': deposits, borrows and capacity'; o.first = Math.min(...g().pos.map(p => p.u[0][0])); seriesChart(st, o); };
+  const or = {
+    kind: 'lines', series: [{ id: 'rate', name: 'Borrow APR', c: 'var(--s2)' }], title: '',
+    get: (se, a, b) => g() ? rateRange(g(), a, b) : null, range: (se, a, b) => g() ? rateRange(g(), a, b) : null, fmt: x => pct(x, 2), fmtY: x => pct(x, 1),
+    note: 'Rate of the open loans at their last mint, weighted by debt.', m: 'markets',
+  };
+  const first = () => Math.min(...g().pos.map(p => p.u[0][0]));
+  PC.mkr = () => { if (!g() || !wrap.isConnected) return; or.title = MK.open + ': borrow APR'; or.first = first(); seriesChart(sr, or); };
+  PC.mkc = () => { if (!g() || !wrap.isConnected) return; o.title = MK.open + ': deposits, borrows and capacity'; o.first = first(); seriesChart(st, o); PC.mkr(); };
   const toggle = tr => { const sym = tr.dataset.sym; MK.open = MK.open === sym ? null : sym; drawMarkets(); };
   tbl.addEventListener('click', e => {
     const th = e.target.closest('th[data-sort]');
@@ -1694,7 +1701,7 @@ function bindMarkets() {
     const tr = e.target.closest('tr.row'); if (tr && !e.target.closest('a')) toggle(tr);
   });
   tbl.addEventListener('keydown', e => { const tr = e.target.closest('tr.row'); if (tr && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); toggle(tr); } });
-  MK.open = MK.order[0] || null;
+  MK.open = null;
 }
 function drawMkKpis() {
   const a = S.a, b = S.b, rows = mktRows(b), ra = mktRows(a);
@@ -1721,15 +1728,20 @@ const icon = k => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" st
 function buildEconomics() {
   const host = $('#econ'); host.innerHTML = '';
   const el = document.createElement('div'); el.className = 'card chart-card'; el.id = 'pc-econ';
-  el.innerHTML = `<div class="cc-top"><div class="cc-title" data-ctitle></div><div class="cc-tools">${segHTML('data-cap', [['off', 'Revenue only'], ['on', 'With capital flows']], 'off', 'Capital entries and exits')}</div></div>
+  el.innerHTML = `<div class="cc-top"><div class="cc-title" data-ctitle></div><div class="cc-tools">${segHTML('data-view', [['rev', 'Revenues'], ['exp', 'Expenses'], ['net', 'Net']], 'net', 'Which side of the equity')}${segHTML('data-cap', [['off', 'Without capital'], ['on', 'With capital']], 'off', 'Capital entries and exits')}</div></div>
     <div class="econ-wrap"><div class="econ" data-econ></div></div>
     <div class="econ-lg"><span><i style="--c:var(--s3)"></i>Into the equity</span><span><i style="--c:var(--s2)"></i>Out of the equity</span><span>Line width follows the amount, summed over the chart range.</span></div>
     <p class="cc-note" data-note></p>`;
   host.appendChild(el);
-  let cap = 'off';
-  el.querySelectorAll('[data-cap] button').forEach(btn => btn.addEventListener('click', () => { cap = btn.dataset.v; el.querySelectorAll('[data-cap] button').forEach(x => x.setAttribute('aria-pressed', x === btn)); PC.econ(); }));
-  // virtual space: x 0..1000 (percent of the width), y in px
-  const H = 580, Y = { src: 52, pin: 190, ctr: 290, pout: 400, dst: 528 };
+  let cap = 'off', view = 'net';
+  const bindSeg = (sel, set) => el.querySelectorAll(sel + ' button').forEach(btn => btn.addEventListener('click', () => { set(btn.dataset.v); el.querySelectorAll(sel + ' button').forEach(x => x.setAttribute('aria-pressed', x === btn)); PC.econ(); }));
+  bindSeg('[data-view]', v => view = v); bindSeg('[data-cap]', v => cap = v);
+  // virtual space: x 0..1000 (percent of the width), y in px; one half is dropped in the Revenues and Expenses views
+  const LAY = {
+    net: { H: 580, src: 52, pin: 190, ctr: 290, pout: 400, dst: 528 },
+    rev: { H: 350, src: 52, pin: 190, ctr: 290 },
+    exp: { H: 350, ctr: 60, pout: 170, dst: 298 },
+  };
   const SRC = [
     { id: 'hub', x: 180, t: 'Minting Hubs', s: 'Positions V1 · V2', ic: 'hub' },
     { id: 'auc', x: 500, t: 'Challenges', s: 'Collateral auctions', ic: 'gavel' },
@@ -1756,15 +1768,21 @@ function buildEconomics() {
   const curve = (x1, y1, x2, y2) => { const m = (y1 + y2) / 2; return `M${x1},${y1} C${x1},${m} ${x2},${m} ${x2},${y2}`; };
   PC.econ = () => {
     const box = el.querySelector('[data-econ]'); if (!el.offsetWidth) return;
-    const a = S.a, b = S.b, C = P.fps.comp;
+    const a = S.a, b = S.b, C = P.fps.comp, Y = LAY[view], H = Y.H;
+    const showIn = view !== 'exp', showOut = view !== 'rev';
     const amt = ks => ks.reduce((s, k) => s + (C[k] ? sumC(C[k], a, b) : 0), 0);
-    const ins = IN.filter(f => !f.capital || cap === 'on').map(f => ({ ...f, v: amt(f.k) }));
-    const outs = OUT.filter(f => !f.capital || cap === 'on').map(f => ({ ...f, v: -amt(f.k) }));
+    const insAll = IN.filter(f => !f.capital || cap === 'on').map(f => ({ ...f, v: amt(f.k) }));
+    const outsAll = OUT.filter(f => !f.capital || cap === 'on').map(f => ({ ...f, v: -amt(f.k) }));
+    const ins = showIn ? insAll : [], outs = showOut ? outsAll : [];
     const all = ins.concat(outs), max = Math.max(1, ...all.map(f => Math.abs(f.v)));
-    const w = v => Math.abs(v) >= 10 ? 1.5 + 5 * Math.sqrt(Math.abs(v) / max) : 1.2;
-    const net = ins.reduce((s, f) => s + f.v, 0) - outs.reduce((s, f) => s + f.v, 0);
+    // width grows with the amount: the largest stream of the view is 26 px wide
+    const w = v => Math.abs(v) >= 10 ? 1.5 + 24.5 * Math.abs(v) / max : 1.2;
+    const rev = insAll.reduce((s, f) => s + f.v, 0), exp = outsAll.reduce((s, f) => s + f.v, 0), net = rev - exp;
     let p = '', h = '';
-    const path = (d, v, c) => { p += `<path class="fl${Math.abs(v) >= 10 ? '' : ' zero'}" d="${d}" style="stroke:${c};stroke-width:${w(v).toFixed(2)}" vector-effect="non-scaling-stroke"/>`; };
+    const path = (d, v, c) => {
+      const z = Math.abs(v) < 10, ww = w(v), dash = Math.round(4 + ww * 1.4), gap = Math.round(4 + ww * .3);
+      p += `<path class="fl${z ? ' zero' : ''}" d="${d}" style="stroke:${c};stroke-width:${ww.toFixed(2)}${z ? '' : `;stroke-dasharray:${dash} ${gap};--per:${dash + gap}px;stroke-linecap:${ww > 6 ? 'butt' : 'round'}`}" vector-effect="non-scaling-stroke"/>`;
+    };
     const xp = x => (x / 10) + '%';
     ins.forEach(f => {
       const s = SRC.find(n => n.id === f.from), c = f.v >= 0 ? 'var(--s3)' : 'var(--s2)';
@@ -1777,37 +1795,21 @@ function buildEconomics() {
       h += `<div class="pl${Math.abs(f.v) >= 10 ? '' : ' zero'}" style="left:${xp(f.x)};top:${Y.pout}px" title="${esc(f.tip)}">${esc(f.t)}<small>${esc(fmtS(-f.v))}</small></div>`;
     });
     const node = (n, y, c) => { const on = all.some(f => (f.from || f.to) === n.id && Math.abs(f.v) >= 10); return `<div class="nd${on ? '' : ' off'}" style="left:${xp(n.x)};top:${y}px;--c:${c}"><span class="ic">${icon(n.ic)}</span><div><b>${esc(n.t)}</b><span>${esc(n.s)}</span></div></div>`; };
-    h += SRC.map(n => node(n, Y.src, 'var(--s1)')).join('') + DST.map(n => node(n, Y.dst, 'var(--s2)')).join('');
-    h += `<div class="nd ctr" style="left:50%;top:${Y.ctr}px;--c:var(--s3)"><span class="ic">${icon('gem')}</span><div><b>Equity · ${esc(fmtC(zc(at(P.fps.equity, b), b)))}</b><span>FPS holders, at ${esc(fmtDate(b))}</span><span class="net ${net >= 0 ? 'pos' : 'neg'}">Net in range ${esc(fmtS(net))}</span></div></div>`;
+    if (showIn) h += SRC.map(n => node(n, Y.src, 'var(--s1)')).join('');
+    if (showOut) h += DST.map(n => node(n, Y.dst, 'var(--s2)')).join('');
+    const fig = view === 'rev' ? ['Revenues in range', rev] : view === 'exp' ? ['Expenses in range', -exp] : ['Net in range', net];
+    const cc = fig[1] < 0 ? 'var(--s2)' : 'var(--s3)';
+    h += `<div class="nd ctr" style="left:50%;top:${Y.ctr}px;--c:${cc}"><span class="ic">${icon('gem')}</span><div><b>Equity · ${esc(fmtC(zc(at(P.fps.equity, b), b)))}</b><span>FPS holders, at ${esc(fmtDate(b))}</span><span class="net ${fig[1] >= 0 ? 'pos' : 'neg'}">${fig[0]} ${esc(fmtS(fig[1]))}</span></div></div>`;
+    box.style.height = H + 'px';
     box.innerHTML = `<svg viewBox="0 0 1000 ${H}" preserveAspectRatio="none" aria-hidden="true">${p}</svg>` + h;
     el.querySelector('[data-ctitle]').textContent = 'Equity gains and losses · ' + fmtDate(a) + ' – ' + fmtDate(b);
-    box.setAttribute('role', 'img'); box.setAttribute('aria-label', 'Into the equity: ' + ins.map(f => f.t + ' ' + fmtC(f.v)).join(', ') + '. Out of it: ' + outs.map(f => f.t + ' ' + fmtC(f.v)).join(', ') + '.');
-    setNote(el.querySelector('[data-note]'), 'Booked amounts, as the Equity contract records them: the same items as the FPS chart below.', 'economics');
+    box.setAttribute('role', 'img'); box.setAttribute('aria-label', (ins.length ? 'Into the equity: ' + ins.map(f => f.t + ' ' + fmtC(f.v)).join(', ') + '. ' : '') + (outs.length ? 'Out of it: ' + outs.map(f => f.t + ' ' + fmtC(f.v)).join(', ') + '. ' : '') + fig[0] + ' ' + fmtC(fig[1]) + '.');
+    el.querySelector('.econ-lg').hidden = false;
+    setNote(el.querySelector('[data-note]'), 'Booked amounts, as the Equity contract records them: the same items as the FPS chart.', 'economics');
   };
   new ResizeObserver(() => PC.econ()).observe(el);
 }
 
-// ---------- reserve composition (FCS / FPS tab) ----------
-function buildReserve() {
-  const host = $('#reserve-chart'); host.innerHTML = '';
-  const supAt = i => at(P.supply, i);
-  {
-    const r = P.reserve, colls = Object.keys(r.minter).filter(k => k !== 'Other');
-    const series = [{ id: 'equity', name: 'Equity (FPS holders)', c: 'var(--s1)', arr: r.equity }]
-      .concat(colls.slice(0, 6).map((k, j) => ({ id: 'm-' + k, name: 'Minter reserve · ' + k, c: `var(--s${j + 2})`, arr: r.minter[k] })));
-    const restK = colls.slice(6).concat(r.minter.Other ? ['Other'] : []);
-    if (restK.length) series.push({ id: 'm-other', name: 'Minter reserve · other collaterals', c: 'var(--s0)', arr: Array.from({length: P.days}, (_, i) => restK.reduce((s, k) => s + n0(r.minter[k][i]), 0)) });
-    const st = makeCard(host, 'reserve', { aria: 'Reserve composition' });
-    const o = {
-      kind: 'area', series, title: 'Reserve composition', relTitle: 'Reserve composition, share',
-      get: (se, a, b) => zc(stockAt(se.arr, b), b), range: (se, a, b) => zc(stockAt(se.arr, b), b), fmt: fmtC,
-      total: { label: () => 'Reserve at ' + fmtDate(S.b), value: (rel, t) => fmtC(t) },
-      tipExtra: (a, b) => { const z = supAt(b), t = series.reduce((s, se) => s + n0(at(se.arr, b)), 0); return z ? `<div class="r"><span>Reserve / supply</span><b>${esc(pct(t / z))}</b></div>` : ''; },
-      note: 'Equity belongs to FPS holders; minter reserves are loan deposits, returned on repayment.', m: 'reserve',
-    };
-    PC.reserve = () => seriesChart(st, o);
-  }
-}
 
 // ---------- P&L chart (positive / negative stacked bars + net line, axis break for outliers) ----------
 function plChart(st, o) {
@@ -2450,15 +2452,15 @@ function buildFcsDex() {
       <div class="scroll" style="margin-top:12px"><table class="qt" data-tbl></table></div><p class="cc-note" data-note></p>`;
     host.appendChild(el);
     const q = X.quotes.filter(r => r.dex || r.contract), ref = q.find(r => r.amt === 100), spot = ref && ref.dex ? ref.amt / ref.dex : null, ask = X.ask;
-    const rows = q.filter(r => r.amt >= 1000);
-    let h = `<thead><tr><th class="l">Buy with (ZCHF)</th><th>DEX: FCS received</th><th>DEX: average price</th><th>DEX: price impact</th><th>Contract: FCS received</th><th>Contract: average price</th><th>DEX vs contract</th><th class="l">Cheaper</th></tr></thead><tbody>`;
+    const rows = q.filter(r => r.amt >= 1000), hasDex = rows.some(r => r.dex);
+    let h = `<thead><tr><th class="l">Buy with (ZCHF)</th><th>DEX price</th><th>DEX impact</th><th>Contract price</th><th>DEX vs contract</th><th class="l">Cheaper</th></tr></thead><tbody>`;
     rows.forEach(r => {
       const pd = r.dex ? r.amt / r.dex : null, pc = r.contract ? r.amt / r.contract : null, best = pd && pc ? (pd < pc ? 'dex' : 'contract') : null;
-      h += `<tr><td class="l">${esc(zfmt(r.amt, 0))}</td><td>${r.dex ? esc(zfmt(r.dex, 3)) : '–'}</td><td class="${best === 'dex' ? 'best' : ''}">${pd ? esc(zfmt(pd, 2)) : '–'}</td><td>${pd && spot ? esc(pctS(pd / spot - 1, 2)) : '–'}</td>
-        <td>${r.contract ? esc(zfmt(r.contract, 3)) : '–'}</td><td class="${best === 'contract' ? 'best' : ''}">${pc ? esc(zfmt(pc, 2)) : '–'}</td><td class="${pd && pc ? (pd < pc ? 'pos' : 'neg') : ''}">${pd && pc ? esc(pctS(pd / pc - 1, 2)) : '–'}</td><td class="l">${best === 'dex' ? 'DEX' + (r.via ? ' <small style="color:var(--ink-muted)">' + esc(r.via.join(', ')) + '</small>' : '') : best === 'contract' ? 'Contract' : '–'}</td></tr>`;
+      h += `<tr><td class="l">${esc(zfmt(r.amt, 0))}</td><td class="${best === 'dex' ? 'best' : ''}">${pd ? esc(zfmt(pd, 2)) : '–'}</td><td>${pd && spot ? esc(pctS(pd / spot - 1, 2)) : '–'}</td>
+        <td class="${best === 'contract' ? 'best' : ''}">${pc ? esc(zfmt(pc, 2)) : '–'}</td><td class="${pd && pc ? (pd < pc ? 'pos' : 'neg') : ''}">${pd && pc ? esc(pctS(pd / pc - 1, 2)) : '–'}</td><td class="l">${best === 'dex' ? 'DEX' + (r.via ? ' <small style="color:var(--ink-muted)">' + esc(r.via.join(', ')) + '</small>' : '') : best === 'contract' ? 'Contract' : '–'}</td></tr>`;
     });
     el.querySelector('[data-tbl]').innerHTML = h + '</tbody>';
-    setNote(el.querySelector('[data-note]'), 'Quotes at build time, gas excluded.' + (spot ? ' Price impact against a 100 ZCHF buy at ' + zfmt(spot, 2) + ' ZCHF.' : ''), 'fcs-dex');
+    setNote(el.querySelector('[data-note]'), (hasDex ? 'Average price paid per FCS, in ZCHF, at build time, gas excluded.' + (spot ? ' Impact against a 100 ZCHF buy at ' + zfmt(spot, 2) + '.' : '') : 'KyberSwap gave no DEX route at the last build; only the contract side is shown.'), 'fcs-dex');
     const draw = () => {
       const fig = el.querySelector('[data-fig]'), svg = fig.querySelector('svg'), W = fig.clientWidth, H = fig.clientHeight; if (!W) return;
       const pts = rows.map(r => [r.amt, r.dex ? r.amt / r.dex : null, r.contract ? r.amt / r.contract : null]);
@@ -2600,7 +2602,7 @@ function initProtocol(data) {
   P = data;
   document.querySelectorAll('[data-pwait]').forEach(x => x.hidden = true); document.querySelectorAll('[data-pbody]').forEach(x => x.hidden = false);
   buildMarketSeries(); buildOverview(); bindMarkets(); buildDebtByCollateral($('#dbc-host')); buildMarket(); buildRiskCharts();
-  buildEconomics(); buildPL(); buildLoanCharts($('#margin-chart')); buildReserve(); buildFcsDex(); bindLiq();
+  buildEconomics(); buildPL(); buildLoanCharts($('#margin-chart')); buildFcsDex(); bindLiq();
   V.push(...cexVenues());
   // Methodology 2.1: current base rate of new loans and the day it took that value
   const mb = document.querySelector('[data-mv="base"]'), last = P.days - 1, br = at(P.loans.base, last);
@@ -2613,7 +2615,7 @@ const TAB_TEXT = {
   markets: ['Collateral markets', 'Every collateral the Minting Hubs accept: deposits, loans, capacity, rates and expiry.'],
   venues: ['ZCHF venues', null],
   liq: ['Liquidations', 'Open positions at the end of the chart range, and every challenge since launch on 28 Oct 2023.'],
-  fcs: ['FPS and FCS', 'Where the equity’s money comes from, FPS and FCS value, interest margin, reserve, FCS on DEXes.'],
+  fcs: ['FPS and FCS', 'Where the equity’s money comes from and goes, interest margin, FPS and FCS value, FCS on DEXes.'],
   method: ['Methodology', 'How each figure is computed, and from which data.'],
 };
 const TAB_HASH = { overview: 'overview', markets: 'markets', venues: 'venues', liq: 'liquidations', fcs: 'fcs', method: 'methodology' };

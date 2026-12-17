@@ -629,7 +629,8 @@ QUOTES = []
 for amt in (100, 1000, 5000, 10000, 25000, 50000, 100000, 250000):
     row = dict(amt=amt)
     try:
-        r = fetch('https://aggregator-api.kyberswap.com/ethereum/api/v1/routes?tokenIn=%s&tokenOut=%s&amountIn=%d' % (ZCHF_T, FCS_T, amt * 10 ** 18), gap=1.2)
+        r = fetch('https://aggregator-api.kyberswap.com/ethereum/api/v1/routes?tokenIn=%s&tokenOut=%s&amountIn=%d' % (ZCHF_T, FCS_T, amt * 10 ** 18), gap=1.2, tries=4,
+                  ok=lambda r: isinstance(r, dict) and ((r.get('data') or {}).get('routeSummary') or {}).get('amountOut'))
         rs = r['data']['routeSummary']
         row['dex'] = e18(rs['amountOut'])
         row['via'] = sorted({h['exchange'] for path in rs['route'] for h in path})
