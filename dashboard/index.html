@@ -623,7 +623,7 @@ tfoot td{font-weight:600;border-top:1px solid var(--border-strong);border-bottom
         <p>At each build the script asks KyberSwap for its best route between ZCHF and USDC on Ethereum, Base and Optimism, the three chains with ZCHF/USDC pools, for growing sizes: 100, 10k, 25k, 50k, 100k, 200k, 400k, 800k, 1.6M and 3.2M ZCHF. The price impact of a size is 1 − its average price / the price of 100 ZCHF. It stops at the first size past 1%.</p>
         <p>The size at 0.25%, 0.5% or 1% is read between the two quoted sizes around it, on a log scale, then summed over the three chains. The buy side is the same with USDC going in, sized at the 100 ZCHF price.</p>
         <p>The sum is not one market: a seller who wants all of it has to split the order across chains. Routes use every DEX KyberSwap knows on a chain, so liquidity against crvUSD or WETH counts when the route goes through it. Kraken's book and gas are not included.</p>
-        <p>Depth has no public history. The script keeps the last quote of each day from 16 Dec 2026, and the chart appears once there are two days.</p>
+        <p>The table shows the quotes of the last build only.</p>
       </section>
       <!-- Part 4 -->
       <header class="m-band"><div><h2><small>Part 4</small>Liquidations</h2><p>Open debt by distance to liquidation and by expiry, and every challenge since launch.</p></div><button type="button" data-goto="liq">Open Liquidations</button></header>
@@ -852,7 +852,7 @@ redemption discount d = ((S − q/2) / (S + R))⁴</code>
         <ul>
           <li>Collateral market prices start on 29 Sep 2025; positions on earlier dates have no distance to liquidation.</li>
           <li>FCS DEX prices start when the pools opened, in Sept 2026.</li>
-          <li>The ZCHF price in CHF starts on 26 Dec 2024: Kraken serves USD/CHF for the last 720 days only. Daily closes are now kept, so that date will not move. Kraken ZCHF/CHF and its volume start on 8 Oct 2026; depth on 16 Dec 2026.</li>
+          <li>The ZCHF price in CHF starts on 26 Dec 2024: Kraken serves USD/CHF for the last 720 days only. Daily closes are now kept, so that date will not move. Kraken ZCHF/CHF and its volume start on 8 Oct 2026.</li>
           <li>Uniswap v4 pools have TVL only from the day this dashboard began recording them.</li>
           <li>Base and Polygon pools: TVL from the exact ZCHF side × today's ratio, marked est.</li>
           <li>DEX liquidity of collateral and the FCS cost table are build-day snapshots; they do not follow the chart range.</li>
@@ -1028,7 +1028,7 @@ function showCat(cat) {
   try { localStorage.setItem('zchf-venues-cat', cat); } catch (e) {}
   drawChart(cat); drawTable(cat);
   $('#trade-extra').hidden = !P || !TRADE_CATS.includes(cat);
-  if (!$('#trade-extra').hidden) ['mvol', 'depth'].forEach(id => PC[id] && PC[id]());
+  if (!$('#trade-extra').hidden) ['mvol'].forEach(id => PC[id] && PC[id]());
 }
 const lastTvl = v => { for (let i = D.days-1; i >= v.first; i--) { const x = val(v,'tvl',i); if (x != null) return x; } return null; };
 const peakTvl = v => Math.max(0, ...(v.series.tvl || v.series.vol || []).filter(x => x != null));
@@ -2498,7 +2498,6 @@ function pegStats(a, b) {           // average distance from 1 CHF and days more
   for (let i = a; i <= b; i++) { const x = mAt(P.market.pegDex, i); if (x == null) continue; s += Math.abs(x - 1); n++; if (Math.abs(x - 1) > .005) out++; }
   return { avg: n ? s / n : null, out, n };
 }
-const depthSum = (side, i) => { let s = 0, n = 0; for (const h of Object.values(P.market.depthHist || {})) { const x = mAt(h[side], i); if (x != null) { s += Math.abs(x); n++; } } return n ? s : null; };
 
 function buildMarket() {
   const M = P.market; if (!M) return;
@@ -2519,7 +2518,7 @@ function buildMarket() {
     };
     PC.mvol = () => seriesChart(st, o);
   }
-  // ---- 3. depth at 1%: today's quotes by chain, and the daily history kept since the first build
+  // ---- 3. depth: today's quotes, all chains summed
   {
     const host = $('#depth-card'); host.innerHTML = '';
     const el = document.createElement('div'); el.className = 'card chart-card'; el.id = 'pc-depth';
@@ -2534,20 +2533,10 @@ function buildMarket() {
     let h = `<thead><tr><th class="l">Price moves by</th>${THR.map(t => `<th>${esc(pct(t, 2))}</th>`).join('')}</tr></thead><tbody>`;
     [['sell', 'Sell ZCHF for USDC'], ['buy', 'Buy ZCHF with USDC']].forEach(([k, l]) => { h += `<tr><td class="l">${esc(l)}</td>${THR.map(t => `<td>${esc(sumAt(k, t) || '–')}</td>`).join('')}</tr>`; });
     h += '</tbody>';
-    const days = Object.values(M.depthHist || {}).length ? (() => { let n = 0; for (let i = M.first; i < P.days; i++) if (depthSum('sell', i) != null) n++; return n; })() : 0;
     el.innerHTML = `<div class="cc-top"><div class="cc-title">Depth · quotes of ${esc(M.at.replace('T', ' ').replace('Z', ' UTC'))}</div></div>
       <div class="scroll" style="margin-top:12px"><table class="qt">${h}</table></div><p class="cc-note" data-note></p>`;
     host.appendChild(el);
-    setNote(el.querySelector('[data-note]'), 'Largest trade per price move, KyberSwap best routes, all chains summed, gas excluded.' + (days < 2 ? ' A daily history builds up from ' + fmtDate(P.days - 1) + '.' : ''), 'depth');
-    if (days >= 2) {
-      const st = makeCard(host, 'depth', { aria: 'Depth at 1% price impact over time', modes: false });
-      const o = {
-        kind: 'lines', series: [{ id: 'sell', name: 'Sell side, all chains', c: 'var(--s1)', side: 'sell' }, { id: 'buy', name: 'Buy side, all chains', c: 'var(--s2)', side: 'buy' }],
-        title: 'Depth at 1% price impact', get: (se, a, b) => zc(depthSum(se.side, b), b), range: (se, a, b) => zc(depthSum(se.side, b), b), fmt: fmtC,
-        note: 'Last quote of each day, summed over chains.', m: 'depth',
-      };
-      PC.depth = () => seriesChart(st, o);
-    }
+    setNote(el.querySelector('[data-note]'), 'Largest trade per price move, KyberSwap best routes, all chains summed, gas excluded.', 'depth');
   }
 }
 // Kraken pairs as venues of the Exchanges list: daily volume in ZCHF, stored in USD like every venue series
