@@ -640,5 +640,73 @@
 "stakedao-crvusd": {
 "tvl": 124192
 }
+},
+"2026-12-21": {
+"uni3-usdt": {
+"tvl": 1306212.4355
+},
+"curve-crvusd": {
+"tvl": 510970.7248
+},
+"uni3-weth": {
+"tvl": 142052.7137
+},
+"uni2-xauh": {
+"tvl": 337982.11
+},
+"uni3-fcs": {
+"tvl": 334094.2641
+},
+"uni4-fcs": {
+"tvl": 303696.0979
+},
+"uni4-xan": {
+"tvl": 25343.9783
+},
+"curve-usdt": {
+"tvl": 391.4712228946
+},
+"uni3-usdt05": {
+"tvl": 11.1381
+},
+"uni3-wfps": {
+"tvl": 2.0728871840800235e-14
+},
+"op-uni3-usdc05": {
+"tvl": 749621.2502
+},
+"op-uni3-usdc01": {
+"tvl": 278018.8694
+},
+"base-aero-usdc": {
+"tvl": 1355170.3009
+},
+"morpho-f93f7e4f": {
+"tvl": 1.1636402875901414e-15
+},
+"morpho-d6c52f9f": {
+"tvl": 1.1509795129477166e-18
+},
+"morpho-8acaca54": {
+"tvl": 0
+},
+"morpho-554a7c19": {
+"tvl": 3887.1414036611986
+},
+"morpho-1b1ee1ee": {
+"tvl": 0.0001932499070658101
+},
+"morpho-091756a1": {
+"tvl": 1.1509795129477166e-18
+},
+"llamalend-svzchf": {
+"tvl": 299359.9647432055
+},
+"convex-crvusd": {
+"tvl": 135986
+},
+"stakedao-crvusd": {
+"tvl": 124144
+}
 }
 }
