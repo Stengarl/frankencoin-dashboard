@@ -43,7 +43,14 @@ h1{font:700 clamp(28px,4vw,40px)/1.05 "Red Hat Display",sans-serif;margin:0;lett
 h2{font:700 22px/1.2 "Red Hat Display",sans-serif;margin:0;letter-spacing:-.01em}
 .head{padding:32px 0 8px;display:flex;flex-wrap:wrap;gap:8px 24px;align-items:flex-end;justify-content:space-between}
 .head>div:first-child{flex:1 1 380px;min-width:0}
-.head>.tabs{flex:none;margin-left:auto}
+.head-side{flex:none;margin-left:auto;max-width:100%;align-self:stretch;display:flex;flex-direction:column;align-items:flex-end;justify-content:space-between;gap:12px}
+/* X profile, top right corner */
+.x-card{flex:none;display:inline-flex;align-items:center;gap:8px;height:34px;padding:0 12px;border-radius:6px;background:var(--ink);border:1px solid var(--ink);color:var(--page);font-size:14px;font-weight:600;text-decoration:none;white-space:nowrap}
+.x-card:hover{background:var(--accent);border-color:var(--accent);color:#fff}
+.x-card svg{width:14px;height:14px;display:block}
+/* tabs on their own row: the X profile sits beside the title, above it on phones */
+@media (max-width:1100px){.head-side{display:contents}.head>div:first-child{flex-basis:0}.x-card{align-self:flex-start}.head-side .tabs{margin-left:auto}.head::after{content:"";order:1;flex-basis:100%;height:0}.head-side .tabs{order:2}}
+@media (max-width:600px){.head{padding-top:16px}.x-card{order:-1;margin-left:auto}.head>div:first-child{flex-basis:100%}.head::after{display:none}}
 .sub{color:var(--ink-muted);font-size:14px;margin:6px 0 0;max-width:72ch}
 /* range bar */
 .bar{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--page) 92%,transparent);backdrop-filter:blur(6px);
@@ -354,13 +361,16 @@ tfoot td{font-weight:600;border-top:1px solid var(--border-strong);border-bottom
       <h1 id="h1">Frankencoin overview</h1>
       <p class="sub" id="lede">Price, supply and rates of ZCHF. Daily since launch on 28 Oct 2023, all chains summed.</p>
     </div>
-    <div class="tabs" role="tablist" aria-label="Dashboard view">
-      <button role="tab" id="tb-overview" data-tab="overview" aria-selected="true" aria-controls="tab-overview">Overview</button>
-      <button role="tab" id="tb-markets" data-tab="markets" aria-selected="false" aria-controls="tab-markets">Markets</button>
-      <button role="tab" id="tb-venues" data-tab="venues" aria-selected="false" aria-controls="tab-venues">Venues</button>
-      <button role="tab" id="tb-liq" data-tab="liq" aria-selected="false" aria-controls="tab-liq">Liquidations</button>
-      <button role="tab" id="tb-fcs" data-tab="fcs" aria-selected="false" aria-controls="tab-fcs">FCS / FPS</button>
-      <button role="tab" id="tb-method" data-tab="method" aria-selected="false" aria-controls="tab-method">Methodology</button>
+    <div class="head-side">
+      <a class="x-card" href="https://x.com/stengarl" target="_blank" rel="noopener" aria-label="@stengarl on X (opens in a new tab)"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg><span>@stengarl</span></a>
+      <div class="tabs" role="tablist" aria-label="Dashboard view">
+        <button role="tab" id="tb-overview" data-tab="overview" aria-selected="true" aria-controls="tab-overview">Overview</button>
+        <button role="tab" id="tb-markets" data-tab="markets" aria-selected="false" aria-controls="tab-markets">Markets</button>
+        <button role="tab" id="tb-venues" data-tab="venues" aria-selected="false" aria-controls="tab-venues">Venues</button>
+        <button role="tab" id="tb-liq" data-tab="liq" aria-selected="false" aria-controls="tab-liq">Liquidations</button>
+        <button role="tab" id="tb-fcs" data-tab="fcs" aria-selected="false" aria-controls="tab-fcs">FCS / FPS</button>
+        <button role="tab" id="tb-method" data-tab="method" aria-selected="false" aria-controls="tab-method">Methodology</button>
+      </div>
     </div>
   </header>
   <div class="bar" role="toolbar" aria-label="Chart range and currency">
